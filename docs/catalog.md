@@ -147,9 +147,9 @@ A flow is a file in `flows/` of the brain, or in `flows/` of the brain home for 
 | Flow | Matches when | Uses | Model | Done when |
 | --- | --- | --- | --- | --- |
 | `self-review` | Your feature branch with no PR | `brain-reviewer` in a fresh context, `brain-tp-requesting-code-review`, `brain-worktrees`, `brain-dod` | opus | Each finding has your answer. It edits code only when you ask |
-| `review-branch` | Any repo, when you ask to review the branch or PR of another author | `brain-reviewer` once per lens, `brain-tp-differential-review`, `brain-tp-doubt-driven-development` | opus and sonnet per lens | Each draft PR comment has your answer |
+| `review-branch` | Any repo, when you ask to review the branch or PR of another author | `brain-reviewer` once per lens, `brain-tp-differential-review`, `brain-tp-doubt-driven-development`, `brain-tp-requesting-code-review` | opus and sonnet per lens | Each draft PR comment has your answer |
 | `db-migration` | Files in `alembic/versions` or `migrations` changed |  | sonnet | One alembic head, DB tests pass |
-| `sync-with-main` | Feature branch behind `origin/main` |  | sonnet | Not behind, checks pass |
+| `sync-with-main` | Feature branch behind the default branch (`origin/HEAD`) |  | sonnet | Not behind, checks pass |
 | `prepare-pr` | Clean feature branch with no PR | `brain-tp-git-workflow-and-versioning`, `brain-tp-verification-before-completion`, `brain-dod` | sonnet | `brain dod lint --done` passes and you have the PR draft |
 | `address-review` | The PR is open or has changes requested | `brain-tp-receiving-code-review`, `brain-learn` | opus | Each comment has a fix or a drafted reply |
 | `brain-care` | In this repo | `brain-workspace-audit`, `brain-harvest`, `brain-garden`, `brain-tp-writing-for-agents` | sonnet | `pnpm run check` passes and each flagged premise has a decision |
@@ -197,7 +197,7 @@ The repo keeps every third-party skill once, in `.agents/skills/`, in the open A
 
 Two internal skills help with skills: `brain-tp-find-skills` finds a third-party skill, and `brain-tp-skill-creator` writes and validates one. Say "Is there a skill for Go context cancellation?" or "Write a skill for our proto field numbers." A new skill goes to `skills/drafts/`.
 
-Add a skill to the catalog with `brain skills add owner/repo --skill NAME --kind KIND`. Update the copies with `pnpm skills:update`. It also downloads the `../../references/` files that `addyosmani/agent-skills` skills link into `.agents/references/`, and `pnpm run check` fails when one is missing.
+Add a skill to the catalog with `brain skills add owner/repo --skill NAME --kind KIND`. Update the copies with `pnpm skills:update`.
 
 ## Commands
 
@@ -230,7 +230,7 @@ Updates and deletes keep the Markdown body and additional Obsidian metadata. If 
 
 `list`, `stats`, reviews, and the session hook skip a premise file that `add` would reject, such as a file with `status: Active` or with `repo:` in place of `repos:`. The session hook names each skipped file. Fix a field with `brain premise update`. `update` cannot replace the `seen` entries, so fix a bad `seen` entry by hand in the file. Then run `brain premise check`.
 
-`brain premise stats` reads the `applied` and `rejected` lists in `memory/sessions/` of the brain home.
+`brain premise stats` reads the `applied`, `hits`, and `rejected` lists in `memory/sessions/` of the brain home.
 
 ### Next steps
 

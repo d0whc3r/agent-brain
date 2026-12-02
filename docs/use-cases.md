@@ -165,7 +165,7 @@ You load `brain-tp-find-skills`. You show the add command. You do not install it
 
 User: "Write a skill for our proto field numbers."
 
-You load `brain-tp-skill-creator`. You write the draft under `skills/drafts/` in the brain home, the path that `brain home` prints. You do not edit `skills/active/`.
+You load `brain-tp-skill-creator`. You write the draft under `skills/drafts/` in the brain home, the path that `brain home` prints. You do not edit `skills/active/` of the brain home.
 
 ## Import rules from memory
 
@@ -199,9 +199,9 @@ You run `pnpm skills:check`. When the user asks to update, you run `pnpm skills:
 
 ## What you do not wait for
 
-| You might wait for                         | Do this instead                             |
-| ------------------------------------------ | ------------------------------------------- |
-| The user types `/brain-reviewer`           | Start the review when they ask for a review |
-| The user types `/brain-learn`              | Store the rule when they state one          |
-| The user types the `brain` command         | You run `brain`                             |
-| The user names a flow such as `go` or `ui` | You pick the flow from the changed files    |
+| You might wait for                          | Do this instead                             |
+| ------------------------------------------- | ------------------------------------------- |
+| The user types `/brain-reviewer`            | Start the review when they ask for a review |
+| The user types `/brain-learn`               | Store the rule when they state one          |
+| The user types the `brain` command          | You run `brain`                             |
+| The user names a flow such as `self-review` | You pick the flow from the changed files    |

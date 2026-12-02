@@ -1,7 +1,7 @@
 ---
-id: new-rpc-cluster-service
+id: new-rpc-orders-service
 premise_ids:
-  - new-rpc-cluster-service
+  - new-rpc-in-orders-service-go
 draft_skill: sample-skill
 status: open
 ---

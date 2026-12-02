@@ -1,6 +1,6 @@
 ---
 name: brain-next
-description: "Suggest and run the next steps for the repo the user is working in. Reads the repo state (branch, ticket, changed file kinds, dirty tree, PR state, behind main), matches the brain flows, and runs the chosen flow with its skills, agents, MCP servers, and model. Use when the user asks what to do next, asks for help with the next steps, asks what would be good to do in this repo, or runs /brain-next."
+description: "Suggest and run the next steps for the repo the user is working in. Reads the repo state (branch, ticket, changed file kinds, dirty tree, PR state, behind main), matches the brain flows, and runs the chosen flow with its skills, agents, MCP servers, and model. Use when the user asks what to do next, asks for help with the next steps, asks what would be good to do in this repo, asks to review the PR or branch of another author, asks to save or change a flow, asks to grill or stress-test a plan, or runs /brain-next."
 metadata:
   opencode/slash: "true"
 ---

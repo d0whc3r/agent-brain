@@ -50,7 +50,7 @@ The test: every changed line traces to the request.
 **A `git add`, a commit, and a push wait for an explicit ask in this turn, in every repo.**
 
 - The premise `no-commit-push-unasked` holds the rule. The premise `no-co-author-no-footer` holds the credit rule.
-- `/brain-accept-skill <name>` is the ask to commit that one skill move in this repo. It is not a push.
+- A request in chat to accept a named draft counts as the ask to commit that one skill move in the brain home. It is not a push.
 
 ## 6. Code style
 
@@ -81,7 +81,7 @@ The user talks in natural language. You run `brain` and the review steps. Do not
 - Before a review, call `premise_list` for the repo and its scope. `brain scope` prints both. Apply every active `always` and `never` premise. Quote each one you applied.
 - Add a premise with `brain premise add` or `premise_add`. Change its fields with `brain premise update` or `premise_update`. Remove one with `brain premise rm` or `premise_delete`. Do not delete the markdown file by hand in an agent turn.
 - Store a rule only when it is important. An explicit ask becomes an active premise. Any other correction or defect class becomes a candidate, and `brain premise seen` counts each repeat. Ephemeral facts go nowhere. The `brain-learn` skill has the table and the thresholds.
-- Do not edit `skills/active/` unless the user accepted that skill in this turn.
+- Do not edit `skills/active/` of `brain home` unless the user accepted that skill in this turn.
 - Do not write tokens, `.env` values, or customer data into a note.
 - Do not read the Chrome profile directory into a note. Do not commit it.
 - Obsidian shows these files. When Obsidian is closed, use the premise CLI and `brain-premises`.

@@ -5,9 +5,9 @@ scope: work
 repo: web-ui
 finding_count: 1
 applied:
-  - new-rpc-in-cluster-service-go
+  - new-rpc-in-orders-service-go
 hits:
-  - new-rpc-in-cluster-service-go
+  - new-rpc-in-orders-service-go
 rejected: []
 decision_links:
   - memory/decisions/2026-10-23-sample.md

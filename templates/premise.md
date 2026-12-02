@@ -1,5 +1,5 @@
 ---
-id: new-rpc-in-cluster-service-go
+id: new-rpc-in-orders-service-go
 text: Add a new RPC to orders-service, in Go.
 strength: always
 scope: work

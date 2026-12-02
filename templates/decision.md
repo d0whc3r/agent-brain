@@ -3,9 +3,9 @@ date: 2026-10-23
 tool: claude-code
 scope: work
 repo: web-ui
-correction: New RPC lands in cluster-service
+correction: New RPC lands in orders-service
 strength: always
-evidence: The user said to keep the RPC in cluster-service.
+evidence: The user said to keep the RPC in orders-service.
 status: open
 ---
 

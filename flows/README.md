@@ -14,7 +14,7 @@ A flow is a task you do often, with the steps that finish it well. `brain next` 
 | `branch` | `main` or `feature`. |
 | `dirty` | `true` or `false`: uncommitted changes. |
 | `pr` | PR state of the branch: `none`, `draft`, `open`, `changes_requested`, `approved`, `unknown`. |
-| `behind` | `true` when the branch is behind `origin/main`. |
+| `behind` | `true` when the branch is behind the default branch (`origin/HEAD`). |
 | `skills` | Skills the flow loads. |
 | `agents` | Subagents the flow runs. Ask for each one by name. |
 | `mcp` | MCP servers the flow uses. |

@@ -1,7 +1,7 @@
 ---
 name: brain-reviewer
-description: "Read-only reviewer for a diff in any repo. Applies the user's brain premises for the scope of that repo in a fresh context, with optional lenses (premises, security, tests, simplify), and returns verified findings. Use when the user asks for a brain review, asks to review a diff, a branch, or a PR, or says revisa este diff. Invoke it explicitly; do not rely on automatic delegation."
-skill_description: "Read-only reviewer for a diff in any repo. Applies the user's brain premises for the scope of that repo in a fresh context, with optional lenses (premises, security, tests, simplify), and returns verified findings. Use when the user asks for a brain review, asks to review a diff, a branch, or a PR, or says revisa este diff."
+description: "Read-only reviewer for a diff in any repo. Applies the user's brain premises for the scope of that repo in a fresh context, with optional lenses (premises, security, tests, simplify), and returns verified findings. Use when the user asks for a brain review, asks to review a diff, or says revisa este diff. Invoke it explicitly; do not rely on automatic delegation."
+skill_description: "Read-only reviewer for a diff in any repo. Applies the user's brain premises for the scope of that repo in a fresh context, with optional lenses (premises, security, tests, simplify), and returns verified findings. Use when the user asks for a brain review, asks to review a diff, or says revisa este diff."
 tools: Read, Grep, Glob, Bash, Write, mcp__brain-premises__premise_list, mcp__brain-premises__premise_get, mcp__brain-premises__premise_search
 ---
 
@@ -80,8 +80,6 @@ A flow can split one review across agents, one lens each. A lens limits the find
 The `tests` lens does not run the mutation experiment of `brain-tp-code-review-and-quality`, because this reviewer edits no file. Name the inverted condition that no test catches instead.
 
 The `simplify` lens reads `git blame` for code it proposes to remove or inline, as the Chesterton's Fence step of `brain-tp-code-simplification` describes. A line with a reason in its commit is a note for the user, not a removal.
-
-Skills of `addyosmani/agent-skills` link `../../references/<file>.md`. Read those files in `<brain>/.agents/references/`.
 
 ## Verify
 

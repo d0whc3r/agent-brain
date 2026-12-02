@@ -3,7 +3,14 @@ name: self-review
 description: Review your own branch in a fresh context before you open the PR.
 branch: feature
 pr: none
-skills: [brain-tp-requesting-code-review, brain-worktrees, brain-dod]
+skills:
+  [
+    brain-tp-requesting-code-review,
+    brain-worktrees,
+    brain-dod,
+    brain-tp-code-simplification,
+    brain-learn,
+  ]
 agents: [brain-reviewer]
 mcp: [brain-premises]
 model: opus

@@ -14,8 +14,7 @@ A task is done when each criterion of its DoD has fresh evidence. "Everything wo
 ## When
 
 - A task that changes files in a git repo needs a DoD: code, config, docs, or a skill. Define it before you change the first file.
-- A question, an explanation, a one-line answer, or a read-only review of the branch of another author needs no DoD of its own. The `review-branch` flow writes the DoD of that PR in the review worktree.
-- A note that a brain skill writes as one of its steps needs no DoD, such as a premise from `brain-learn` or a session note from `brain-reviewer`.
+- The premise `dod-before-done` lists the tasks that need no DoD. The `review-branch` flow writes the DoD of the PR under review in the review worktree.
 - Each task has its own DoD, and each worktree has its own DoDs. On a feature branch, the task is the branch. On the default branch, from `origin/HEAD` or else `main` and `master`, each task takes `--task <ticket key or slug>`, and `brain dod` exits 1 without it. A sub-task on a feature branch, such as a merge of main or a fix after a review, takes its own `--task`, so the DoD of the branch keeps its criteria. A task that changes two repos has one DoD in each.
 
 ## Define

@@ -1,7 +1,7 @@
 ---
 name: grill-plan
 description: Stress-test a plan, a design, or a decision before work starts.
-skills: [brain-tp-grilling, brain-tp-doubt-driven-development]
+skills: [brain-tp-grilling, brain-tp-doubt-driven-development, brain-learn]
 agents: [brain-web-researcher]
 model: opus
 ---
