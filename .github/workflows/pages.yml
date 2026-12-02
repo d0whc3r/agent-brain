@@ -3,7 +3,7 @@ name: pages
 on:
   push:
     branches: [master]
-    paths: [site/**, .github/workflows/pages.yml]
+    paths: [site/**, scripts/get.sh, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,9 @@ jobs:
       # The design notes stay in the repo, not on the site.
       - name: Drop design notes
         run: rm -rf site/*.md site/.impeccable site/.hallmark
+      # curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash runs this script.
+      - name: Add the installer
+        run: cp scripts/get.sh site/install.sh
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

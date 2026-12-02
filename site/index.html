@@ -433,37 +433,21 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
       <section class="section" id="install" aria-labelledby="install-title">
         <div class="container install">
           <div>
-            <h2 id="install-title">Install in three commands</h2>
-            <p class="lead">Clone the repo, run the script, and open a new session.</p>
+            <h2 id="install-title">Install with one command</h2>
+            <p class="lead">
+              The installer asks where to put the repo and your rules, then shows a dry run.
+            </p>
             <p class="after">
-              Add <code>--dry-run</code> to preview.
+              Add <code>-s -- --yes</code> to take every default.
               <a href="https://github.com/d0whc3r/agent-brain/blob/master/docs/getting-started.md"
-                >Every install option</a
+                >Install by hand</a
               >
             </p>
           </div>
-          <ol>
-            <li>
-              <div class="cmd">
-                <code
-                  >git clone https://github.com/d0whc3r/agent-brain.git
-                  ~/.local/share/agent-brain/repo</code
-                ><button class="copy" type="button" data-copy>Copy</button>
-              </div>
-            </li>
-            <li>
-              <div class="cmd">
-                <code>cd ~/.local/share/agent-brain/repo</code
-                ><button class="copy" type="button" data-copy>Copy</button>
-              </div>
-            </li>
-            <li>
-              <div class="cmd">
-                <code>scripts/install.sh</code
-                ><button class="copy" type="button" data-copy>Copy</button>
-              </div>
-            </li>
-          </ol>
+          <div class="cmd">
+            <code>curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash</code
+            ><button class="copy" type="button" data-copy>Copy</button>
+          </div>
         </div>
       </section>
     </main>

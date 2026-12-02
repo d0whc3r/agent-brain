@@ -813,27 +813,6 @@ tr.lit th {
   margin-top: var(--space-md);
   color: var(--color-ink-2);
 }
-.install ol {
-  display: grid;
-  gap: var(--space-md);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-.install li {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: var(--space-md);
-  align-items: center;
-  counter-increment: step;
-}
-.install li::before {
-  content: counter(step);
-  font: 600 var(--text-xl)/1 var(--font-display);
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
 .install .after {
   margin-top: var(--space-lg);
   color: var(--color-muted);

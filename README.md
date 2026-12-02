@@ -24,7 +24,15 @@ Contents:
 
 ## Install
 
-Clone the repo, then run the install script:
+Run the installer. It checks git and Node, asks where to put the repo and your brain home, asks which tools to set up, and can show a dry run first:
+
+```bash
+curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash
+```
+
+Add `-s -- --yes` after `bash` to take every default with no question.
+
+To install by hand, clone the repo, then run the install script:
 
 ```bash
 git clone https://github.com/d0whc3r/agent-brain.git ~/.local/share/agent-brain/repo

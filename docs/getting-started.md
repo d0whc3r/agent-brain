@@ -28,6 +28,25 @@ Your data lives in the brain home, not in the brain repo. `brain home` prints it
 
 ## 2. Install once
 
+Run the installer:
+
+```bash
+curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash
+```
+
+It stops with the exact fix when git or Node 24 is missing. It asks for the folder of the repo, the folder of your brain home, the git URL of your private home repo, and which tools to set up. Then it can show a dry run before it applies. It clones the repo, or pulls a checkout that exists, and runs `scripts/install.sh` with your answers.
+
+| Option | Effect |
+| --- | --- |
+| `--yes` | Takes the default answer to each question, and applies with no dry run |
+| `--dir DIR` | Clones the repo into `DIR`. The default is `~/.local/share/agent-brain/repo` |
+| `--home DIR`, `--home-repo URL` | Skip the home questions. They have the same effect as in `scripts/install.sh` |
+| `-- OPTIONS` | Passes the rest to `scripts/install.sh`, such as `-- --no-lsp` |
+
+Pass the options after `bash -s --`, such as `curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --yes`.
+
+In a checkout, run the install script directly:
+
 ```bash
 cd <brain>
 scripts/install.sh
