@@ -71,11 +71,10 @@ func updateRelease(apply bool, stdout, stderr io.Writer) (int, error) {
 	if url == "" {
 		url = releasesURL
 	}
-	var rels []release
-	if err := getJSON(url, &rels); err != nil {
+	rel, ok, err := pickRelease(url)
+	if err != nil {
 		return 2, fmt.Errorf("brain update: %w", err)
 	}
-	rel, ok := newestWithAssets(rels)
 	if !ok {
 		msg := fmt.Sprintf("no brain release has a binary for %s/%s yet", runtime.GOOS, runtime.GOARCH)
 		if apply {
@@ -104,6 +103,24 @@ func updateRelease(apply bool, stdout, stderr io.Writer) (int, error) {
 	}
 	fmt.Fprintf(stdout, "switched to %s\n", latest)
 	return runInstall(filepath.Join(base, "releases", latest, "brain"), stdout, stderr)
+}
+
+// pickRelease takes <url>/latest when it has the assets of this platform, and else reads the
+// list at url. The list of the GitHub API can lag minutes behind a new release, and /latest
+// does not. /latest is a 404 before the first release, so the list is the fallback, not an error.
+func pickRelease(url string) (release, bool, error) {
+	var latest release
+	if getJSON(strings.SplitN(url, "?", 2)[0]+"/latest", &latest) == nil {
+		if rel, ok := newestWithAssets([]release{latest}); ok {
+			return rel, true, nil
+		}
+	}
+	var rels []release
+	if err := getJSON(url, &rels); err != nil {
+		return release{}, false, err
+	}
+	rel, ok := newestWithAssets(rels)
+	return rel, ok, nil
 }
 
 // newestWithAssets picks the first published release with the archive of this platform and

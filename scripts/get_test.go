@@ -314,3 +314,25 @@ func TestGetStops(t *testing.T) {
 		})
 	}
 }
+
+func TestGetPrefersTheLatestReleaseOverAStaleList(t *testing.T) {
+	b := newBox(t)
+	latest := release("v"+version, asset(archiveName())+","+asset("checksums.txt"))
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/releases":
+			io.WriteString(w, "[\n"+release("v0.0.1", "")+"\n]\n")
+		case "/releases/latest":
+			io.WriteString(w, strings.ReplaceAll(latest, "$SRV", "http://"+r.Host))
+		default:
+			http.ServeFile(w, r, filepath.Join(b.dist, filepath.Base(r.URL.Path)))
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	out := b.run(t, []string{"--yes"}, nil, "BRAIN_DOWNLOAD_URL=", "BRAIN_RELEASES_URL="+srv.URL+"/releases?per_page=20")
+
+	if out.code != 0 || !strings.Contains(out.stdout, "Downloading the agent brain "+version+" ") {
+		t.Fatalf("exit %d: %s %s", out.code, out.stdout, out.stderr)
+	}
+}

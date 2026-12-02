@@ -327,3 +327,22 @@ func TestUpdateCheckoutPulls(t *testing.T) {
 		t.Fatalf("code %d stdout %q", code, stdout)
 	}
 }
+
+func TestPickReleasePrefersLatestOverAStaleList(t *testing.T) {
+	name := archiveName("2.0.0")
+	mux := http.NewServeMux()
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	mux.HandleFunc("/releases", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `[{"tag_name": "v1.0.0", "assets": []}]`)
+	})
+	mux.HandleFunc("/releases/latest", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, `{"tag_name": "v2.0.0", "assets": [{"name": %q, "browser_download_url": "x"}, {"name": "checksums.txt", "browser_download_url": "y"}]}`, name)
+	})
+
+	rel, ok, err := pickRelease(srv.URL + "/releases?per_page=20")
+
+	if err != nil || !ok || rel.TagName != "v2.0.0" {
+		t.Fatalf("rel %q ok %v err %v", rel.TagName, ok, err)
+	}
+}

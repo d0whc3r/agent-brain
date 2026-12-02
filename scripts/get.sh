@@ -17,8 +17,9 @@
 # answers from the terminal, so it works through curl | bash.
 #
 # Environment:
-#   BRAIN_RELEASES_URL  the GitHub API URL of the release list. The script takes the newest
-#                       release that has the archive for this OS and arch and checksums.txt
+#   BRAIN_RELEASES_URL  the GitHub API URL of the release list. The script takes <url>/latest
+#                       when it has the archive for this OS and arch and checksums.txt, and
+#                       else the newest release in the list that has them
 #                       (default: https://api.github.com/repos/d0whc3r/agent-brain/releases?per_page=20)
 #   BRAIN_DOWNLOAD_URL  a folder URL that holds the archive and checksums.txt, used instead of
 #                       BRAIN_RELEASES_URL, such as file:///path/to/dist
@@ -165,8 +166,16 @@ if [ -n "${BRAIN_DOWNLOAD_URL:-}" ]; then
   [ -n "$name" ] || fail "$sums_url names no archive for ${os}_${arch}"
   archive_url="$base/$name"
 else
-  curl -fsSL "$releases_url" -o "$tmp/releases.json" || fail "cannot read the releases from $releases_url"
-  read -r tag archive_url sums_url < <(pick_release "$tmp/releases.json") || true
+  # The release list of the GitHub API can lag minutes behind a new release, and /latest does not.
+  # /latest is a 404 before the first release, so the list is the fallback, not an error.
+  latest_url="${releases_url%%\?*}/latest"
+  if curl -fsSL "$latest_url" -o "$tmp/latest.json" 2>/dev/null; then
+    read -r tag archive_url sums_url < <(pick_release "$tmp/latest.json") || true
+  fi
+  if [ -z "${tag:-}" ]; then
+    curl -fsSL "$releases_url" -o "$tmp/releases.json" || fail "cannot read the releases from $releases_url"
+    read -r tag archive_url sums_url < <(pick_release "$tmp/releases.json") || true
+  fi
   [ -n "${tag:-}" ] ||
     fail "No brain release has a binary for $os/$arch yet. See https://github.com/d0whc3r/agent-brain/releases"
   name="agent-brain_${tag#v}_${os}_${arch}.tar.gz"
