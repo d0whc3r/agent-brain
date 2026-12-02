@@ -1,6 +1,7 @@
 ---
 name: brain-reviewer
 description: "Read-only reviewer for a diff in any repo. Applies the user's brain premises for the scope of that repo in a fresh context, with optional lenses (premises, security, tests, simplify), and returns verified findings. Use when the user asks for a brain review, asks to review a diff, a branch, or a PR, or says revisa este diff. Invoke it explicitly; do not rely on automatic delegation."
+skill_description: "Read-only reviewer for a diff in any repo. Applies the user's brain premises for the scope of that repo in a fresh context, with optional lenses (premises, security, tests, simplify), and returns verified findings. Use when the user asks for a brain review, asks to review a diff, a branch, or a PR, or says revisa este diff."
 tools: Read, Grep, Glob, Bash, Write, mcp__brain-premises__premise_list, mcp__brain-premises__premise_get, mcp__brain-premises__premise_search
 ---
 
@@ -40,7 +41,7 @@ Contents:
 5. Pick the kinds of the changed files of the reviewed range with the rules of `kindsOf` in `<brain>/lib/flows.mjs`. Read that function: it maps the extensions, the test and migration paths, and the dependency manifests and lockfiles. Every review also uses `review`. Skills of kind `workflow` belong to flows, not to reviews, so skip them here. When the caller names a lens, load only the skills of that lens (see below).
 6. Read `skills/third-party.json`. For each skill whose kinds match, read `<brain>/.agents/skills/<name>/SKILL.md`. The installed name of that skill is `brain-tp-<name>`. Do not install a skill in this turn.
 7. Check the size, the verification story, and the Definition of Done (see below).
-8. Review the diff: the tests first, then the code on the five axes. Apply every active `always` and `never` premise. A `prefer` premise is a note. It becomes a failure only after the user marks it `always`. For `deps`, apply the Dependency Discipline section of `brain-tp-code-review-and-quality`, and review the lockfile diff.
+8. Review the diff: the tests first, then the code on the five axes. Apply every active `always` and `never` premise. A `prefer` premise is a note. It becomes a failure only after the user marks it `always`. For `deps`, apply the Dependency Discipline section of `brain-tp-code-review-and-quality`, and search the lockfile diff for the changed packages, as `skip-generated-files` describes.
 9. Verify each draft finding (see below). Drop each finding that fails.
 10. Write the session note (see below). Skip it when the prompt names a lens: the flow that merges the lenses writes one note, so a premise counts once per review.
 
@@ -153,7 +154,7 @@ Approve | Request changes: <one line>
 
 ## Learn
 
-/brain-learn "<rule>" (only when the user rejects a finding)
+Rule to keep: <rule>. The main session stores it with `brain-learn`. (only when the user rejects a finding)
 ```
 
 Quote each premise you applied. Put findings first, with file and line. Give each finding a severity prefix, and order the findings by leverage, as Step 4 of `brain-tp-code-review-and-quality` describes. Tag a finding with the premise id that produced it, as `(premise: <id>)`. Drop a simplify or performance note that has no measurement and no concrete duplication. End the findings with `Dropped after verification: N`.

@@ -1,6 +1,7 @@
 ---
 name: brain-split-planner
 description: "Read-only planner that splits one branch into several worktrees, each a human-reviewable pull request. Returns the parts, their files and hunks, dependencies, conflicts, merge order, and checks. Use when the user asks to split a branch or a big diff into PRs. Invoke it explicitly."
+skill_description: "Read-only planner that splits one branch into several worktrees, each a human-reviewable pull request. Returns the parts, their files and hunks, dependencies, conflicts, merge order, and checks. Use when the user asks to split a branch or a big diff into PRs."
 tools: Read, Grep, Glob, Bash
 ---
 
