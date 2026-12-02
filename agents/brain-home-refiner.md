@@ -27,7 +27,7 @@ You have no Edit and no Write tool on purpose. Use Bash only for these commands:
 - `brain scope`, `brain flows`, `brain root`, and `brain home` with no argument (it prints the path)
 - `git -C <home> status`, `log`, `show`, `ls-files`, and `check-ignore`
 - `git -C <repo> branch` and `git -C <repo> log`, to see whether a branch is merged or gone
-- `command -v <tool>`, `ls`, and `diff` on two files
+- `command -v <tool>`, `ls`, `diff` on two files, and `grep -rlF`
 
 Every other command waits for the main session. That includes `brain home sync`, `brain home starters --apply`, every `brain premise` command that writes (`add`, `update`, `rm`, `seen`, `promote`), every git command that writes, and the check commands of a standing DoD. Write those commands as fixes in the output.
 
@@ -42,7 +42,7 @@ Do each check in order. Each check ends when every file it names has a result.
 1. Run `brain premise check`. Each line other than `ok: N premises` is a `broken` finding. The line names the file and the reason. The fix is `brain premise update ID` with the field that the reason names. A bad `seen` entry is the one fix by hand, because `update` cannot replace `seen`.
 2. Run `brain premise stats`. It prints no header. The columns are id, status, applied, hits, rejected, seen, last, and flag.
 3. For an active premise flagged `unused`, `stale`, `noisy`, or `idle`, report a `stale` finding that needs the user's decision: keep it, change it with `brain premise update`, or drop it with `brain premise rm ID`.
-4. For a candidate flagged `expired`, the fix is `brain premise rm ID`. For a candidate flagged `ready`, the fix is a promotion with the `brain-learn` skill. Both need the user's decision.
+4. For a candidate flagged `expired`, run `git -C <home> log -1 --format=%cs -- memory/premises/<id>.md`. A candidate with no `seen` entry counts as expired at once, so report it only when that date is more than 30 days ago. The fix is `brain premise rm ID`. For a candidate flagged `ready`, the fix is a promotion with the `brain-learn` skill. Both need the user's decision.
 
 ### 2. Premise text
 
@@ -77,7 +77,7 @@ The fix is `brain premise rm ID` and the place where the content goes, if any. I
 
 1. For each active premise with an empty `source`, report a `stale` finding, unless a file with its id is in `<brain>/templates/home/memory/premises/`. The fix is a decision note from `<brain>/templates/decision.md` and `brain premise update ID --source memory/decisions/<file>.md`.
 2. For each `source` that names a file that does not exist in `<home>`, report a `broken` finding.
-3. For each file in `memory/decisions/`, grep its path in `memory/premises/` and `memory/dropped/`. A decision note that no premise names, active or dropped, is a `stale` finding. The fix needs the user's decision: link it with `brain premise update ID --source`, or remove the note.
+3. For each file in `memory/decisions/`, run `grep -rlF <file name> <home>/memory/premises <home>/memory/dropped`. A decision note that no premise names, active or dropped, is a `stale` finding. The fix needs the user's decision: link it with `brain premise update ID --source`, or remove the note.
 4. For each `seen` entry of a premise, check that its repo is in the `repos` of the premise, or that `repos` is `*` and the repo is in the scope of the premise (check 6 maps repos to scopes). Report a `drift` finding for each other entry. The fix is a hand edit of the `seen` list.
 
 ### 6. Scopes and repos
