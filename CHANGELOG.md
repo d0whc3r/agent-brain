@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.1](https://github.com/d0whc3r/agent-brain/compare/v0.4.0...v0.4.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **cli:** require --bin-dir for installed write and reject unknown flows flags ([f2bb996](https://github.com/d0whc3r/agent-brain/commit/f2bb996af72a5f1cd13e5232dad2685daafbbe17))
+* **dod:** block git network auth in checks and catch more git forms ([dd82ce0](https://github.com/d0whc3r/agent-brain/commit/dd82ce0396ceb37635d9be155281a3d41d69fa71))
+* **dod:** catch git global options in the guard and fingerprint staged files ([37c2f2a](https://github.com/d0whc3r/agent-brain/commit/37c2f2ad7dcbe41ff132cecac1b3584186e63685))
+* **home:** sync only the brain paths and refuse a brain checkout ([185fdbb](https://github.com/d0whc3r/agent-brain/commit/185fdbbf23518eaf0bf18f3fcad70930a83f1fed))
+* **install:** fail on a failed MCP check and keep user files and servers ([51c99f9](https://github.com/d0whc3r/agent-brain/commit/51c99f9584cb920db32520baf60f1713da18dacc))
+* **install:** keep user git rules and chrome server, verify the checkout ([c4bd5f9](https://github.com/d0whc3r/agent-brain/commit/c4bd5f92381ff2dea1e40028c2edd20e66741a63))
+* **mcp:** follow the store contract and hash every imported module ([3e01ec1](https://github.com/d0whc3r/agent-brain/commit/3e01ec10a8ad09bb06e13a1572826f34a1a09f5a))
+* **premise:** fail on a broken config and reject newlines in premise text ([081f1ce](https://github.com/d0whc3r/agent-brain/commit/081f1ce876b1445c38eddcb23a859b631203a67f))
+* **premise:** one store contract for seen, delete, and scope; refuse symlinks ([b0195e1](https://github.com/d0whc3r/agent-brain/commit/b0195e19882288225c7102edc953f98d2dbd957f))
+* skills ([00e3fb0](https://github.com/d0whc3r/agent-brain/commit/00e3fb08d99ab8d8f68628e8f9713c22031db9bf))
+* **skills:** pin the skills CLI and harden catalog and workspace reads ([44ab0ec](https://github.com/d0whc3r/agent-brain/commit/44ab0ecf51e6d75aeb2a15ac6fc81eb9f05629e4))
+* **skills:** refuse internal skill names and keep $& in Chrome paths ([3f3fffb](https://github.com/d0whc3r/agent-brain/commit/3f3fffba35611b5880ea10d41ce2b268124ebe67))
+* **worktrees:** never mark a worktree merged without a base ref ([8393081](https://github.com/d0whc3r/agent-brain/commit/8393081236fab3206c8f30b29485072c219fd344))
+* **worktrees:** show the real parent without origin and skip bad flow names ([8eb615a](https://github.com/d0whc3r/agent-brain/commit/8eb615a3b292bb3f997f78a39c7f042677544aa2))
+
 ## [0.4.0](https://github.com/d0whc3r/agent-brain/compare/v0.3.0...v0.4.0) (2026-11-05)
 
 
