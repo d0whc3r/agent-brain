@@ -8,6 +8,7 @@ import test from "node:test";
 import { promisify } from "node:util";
 
 import { syncHome } from "../lib/home.mjs";
+import { brainRoot } from "../lib/premise.mjs";
 import { browserContext, formatBrowser, formatContext, formatProblems, pullHome } from "./session-premises.mjs";
 
 // oxlint-disable-next-line typescript/strict-void-return -- promisify drops the ChildProcess that execFile returns.
@@ -63,8 +64,9 @@ test("TestFormatProblems", () => {
 async function syncNote(dir, name) {
   await execFileAsync("git", ["config", "user.email", "brain-test@example.com"], { cwd: dir });
   await execFileAsync("git", ["config", "user.name", "brain-test"], { cwd: dir });
-  await writeFile(join(dir, name), "note\n");
-  syncHome(dir, () => {});
+  await mkdir(join(dir, "dod"), { recursive: true });
+  await writeFile(join(dir, "dod", name), "note\n");
+  syncHome(brainRoot(), dir, { report: () => {}, warn: () => {} });
 }
 
 test("TestPullHomeFastForwardsTheHome", async (t) => {
@@ -81,5 +83,5 @@ test("TestPullHomeFastForwardsTheHome", async (t) => {
   const [code] = await once(pullHome(home), "exit");
 
   assert.equal(code, 0);
-  assert.equal(await readFile(join(home, "second.md"), "utf8"), "note\n");
+  assert.equal(await readFile(join(home, "dod", "second.md"), "utf8"), "note\n");
 });
