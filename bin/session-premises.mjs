@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 
 import { screenshotDir } from "../lib/chrome.mjs";
 import { loadFlows, matchFlows, repoContext } from "../lib/flows.mjs";
-import { brainHome, brainRoot, open } from "../lib/premise.mjs";
+import { brainHome, brainRoot, open, selectPremises } from "../lib/premise.mjs";
 import { loadConfig } from "../lib/scope.mjs";
 
 export function formatContext(ctx, premises, flows) {
@@ -71,8 +71,8 @@ export async function premiseContext(cwd) {
     return "";
   }
   const store = await open(home);
-  const premises = await store.list(ctx.repo, ctx.scope);
-  const { problems } = await store.scan();
+  const { premises: all, problems } = await store.scan();
+  const premises = selectPremises(all, { repo: ctx.repo, scope: ctx.scope });
   const flows = matchFlows(await loadFlows(brainRoot(), home), ctx).slice(0, 3);
   return `${formatContext(ctx, premises, flows)}${browserContext(home, ctx.scope)}${formatProblems(problems)}`;
 }
