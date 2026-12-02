@@ -80,6 +80,8 @@ git pull --ff-only
 scripts/install.sh
 ```
 
+`brain update` fetches origin and prints the branch, the default branch, the commits behind and ahead, and whether the work tree has changes. It changes no file. `brain update --apply` does the pull and the install for you. It refuses a work tree with changes, a branch other than the default branch, and a branch that diverged. When the MCP server code changed, restart the running MCP servers with `/mcp` in Claude Code. At the start of a session, the brain tells you when the checkout is behind origin.
+
 The update changes only code. The install prints the changes since your last install, adds the folders of a newer template to your home, and tells you when `brain home starters` has new starter premises for you. Run `brain home sync` when the install changed the home.
 
 Before the brain home existed, the repo held your premises. Do not pull such an old checkout: follow [the move steps](docs/home.md#move-from-a-checkout-that-kept-your-data).

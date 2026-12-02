@@ -159,3 +159,39 @@ test("TestHookReportsBrokenConfig", async (t) => {
     /^The brain cannot load premises: brain\.config\.json: .*JSON.*\. Tell the user\.\n$/u,
   );
 });
+
+test("TestContextSaysBrainIsBehind", async (t) => {
+  const { repo } = await hookHome(t);
+  const base = await mkdtemp(join(tmpdir(), "brain-behind-"));
+  t.after(() => rm(base, { recursive: true, force: true }));
+  const [origin, seed, brain] = ["origin", "seed", "brain"].map((name) => join(base, name));
+  const commit = [
+    "-c",
+    "user.name=brain-test",
+    "-c",
+    "user.email=brain-test@example.com",
+    "-c",
+    "commit.gpgsign=false",
+  ];
+  await execFileAsync("git", ["init", "-q", "--bare", "-b", "main", origin]);
+  await execFileAsync("git", ["init", "-q", "-b", "main", seed]);
+  await execFileAsync("git", ["-C", seed, ...commit, "commit", "-q", "--allow-empty", "-m", "one"]);
+  await execFileAsync("git", ["-C", seed, "push", "-q", origin, "main"]);
+  await execFileAsync("git", ["clone", "-q", origin, brain]);
+  await execFileAsync("git", ["-C", seed, ...commit, "commit", "-q", "--allow-empty", "-m", "two"]);
+  await execFileAsync("git", ["-C", seed, "push", "-q", origin, "main"]);
+  await execFileAsync("git", ["-C", brain, "fetch", "-q"]);
+  const previous = process.env.BRAIN_ROOT;
+  process.env.BRAIN_ROOT = brain;
+  t.after(() => {
+    if (previous === undefined) {
+      delete process.env.BRAIN_ROOT;
+      return;
+    }
+    process.env.BRAIN_ROOT = previous;
+  });
+
+  const out = await premiseContext(repo);
+
+  assert.match(out, /^The brain checkout is 1 commits behind origin\. Tell the user to run brain update --apply\.$/mu);
+});

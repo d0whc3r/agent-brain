@@ -6,7 +6,7 @@ What you do:
 
 - Keep the home in a private git repo, and install each machine with `scripts/install.sh --home-repo <url>`.
 - Run `brain home sync` after a change. It commits, pulls, and pushes the home. Each new session pulls the home in the background.
-- Update the brain with `git pull --ff-only` in the brain repo, then `scripts/install.sh`.
+- Update the brain with `brain update --apply`. It pulls the brain repo with `--ff-only`, then runs `scripts/install.sh`.
 
 Contents:
 
@@ -101,10 +101,11 @@ brain home sync
 An update changes only the code. Run it on each machine:
 
 ```bash
-cd ~/.local/share/agent-brain/repo
-git pull --ff-only
-scripts/install.sh
+brain update
+brain update --apply
 ```
+
+`brain update` fetches origin and prints the branch, the default branch, the commits behind and ahead, and whether the tree is clean. `brain update --apply` refuses a dirty tree, another branch, or a diverged branch. Otherwise it runs `git pull --ff-only` and `scripts/install.sh`, and it says when to restart the MCP server.
 
 The install does three things for the home:
 

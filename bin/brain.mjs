@@ -46,6 +46,7 @@ const usageText = `usage:
   brain dod init [--cwd DIR] [--task SLUG] [--title TEXT] [--replace]
   brain dod lint [--cwd DIR] [--task SLUG] [--done]
   brain dod list [--cwd DIR]
+  brain update [--apply]
 ${skillsUsage}`;
 
 // Each command takes the arguments after its name and returns the exit code.
@@ -66,6 +67,8 @@ const commands = {
   "accept-skill": cmdAcceptSkill,
   "link-skills": cmdLinkSkills,
   dod: cmdDod,
+  // Lazy, as for mcp: lib/update.mjs loads the MCP SDK through lib/mcp.mjs.
+  update: async (args, stdout, stderr) => (await import("../lib/update.mjs")).cmdUpdate(args, stdout, stderr),
 };
 
 export async function run(args, stdout, stderr) {
@@ -138,9 +141,7 @@ async function cmdInstalled(args, stdout, stderr) {
 }
 
 // brainVersion reads the semver of this checkout, which the receipt keeps for the next install.
-function brainVersion() {
-  return JSON.parse(readFileSync(join(brainRoot(), "package.json"), "utf8")).version;
-}
+const brainVersion = () => JSON.parse(readFileSync(join(brainRoot(), "package.json"), "utf8")).version;
 
 async function installedWrite(args, stdout) {
   const f = flags(args, { target: "list", "bin-dir": "string", claude: "boolean" });

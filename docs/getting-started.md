@@ -35,6 +35,8 @@ scripts/install.sh
 
 Run it again after a pull or a skill change. That is also the update. Add `--dry-run` to see what would change, and `--help` to list the options.
 
+To update, run `brain update` to see how many commits the checkout is behind origin. Then run `brain update --apply` to pull the new commits and run the install again. The command stops when the work tree has changes, when the checkout is not on the default branch, or when the branch diverged. When it tells you that the MCP server code changed, run `/mcp` in Claude Code to restart the servers.
+
 | Option | Effect |
 | --- | --- |
 | `--home-repo URL` | Clones the brain home from your private git repo when the home is empty. An empty repo gets the starter home. Use it on each machine to share one home |

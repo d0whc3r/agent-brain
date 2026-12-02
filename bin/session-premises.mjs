@@ -10,7 +10,8 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 import { screenshotDir } from "../lib/chrome.mjs";
-import { loadFlows, matchFlows, repoContext } from "../lib/flows.mjs";
+import { baseRef, loadFlows, matchFlows, repoContext } from "../lib/flows.mjs";
+import { git } from "../lib/io.mjs";
 import { brainHome, brainRoot, open, selectPremises } from "../lib/premise.mjs";
 import { loadConfig } from "../lib/scope.mjs";
 
@@ -76,6 +77,18 @@ export function browserContext(home, scope) {
   }
 }
 
+// brainBehind counts the commits of the origin default branch that the brain checkout lacks, by
+// the refs of the last fetch, so the hook needs no network. A git failure skips the line, because
+// the premises must still reach the session.
+export function brainBehind(root) {
+  const base = baseRef(root);
+  const count = base === "" ? 0 : Number(git(root, ["rev-list", "--count", `HEAD..${base}`]) ?? 0);
+  if (count === 0) {
+    return "";
+  }
+  return line(`The brain checkout is ${count} commits behind origin. Tell the user to run brain update --apply.`);
+}
+
 export async function premiseContext(cwd) {
   const home = brainHome();
   // Skip the PR lookup: it calls the network and the hook must stay fast.
@@ -87,7 +100,7 @@ export async function premiseContext(cwd) {
   const { premises: all, problems } = await store.scan();
   const premises = selectPremises(all, { repo: ctx.repo, scope: ctx.scope });
   const flows = matchFlows(await loadFlows(brainRoot(), home), ctx).slice(0, 3);
-  return `${formatContext(ctx, premises, flows)}${browserContext(home, ctx.scope)}${formatProblems(problems)}`;
+  return `${formatContext(ctx, premises, flows)}${browserContext(home, ctx.scope)}${formatProblems(problems)}${brainBehind(brainRoot())}`;
 }
 
 // pullHome starts a fast-forward pull of the home and does not wait, because the hook must not
