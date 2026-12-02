@@ -1,0 +1,57 @@
+# GoReleaser builds the brain binary for each OS and arch, and packs it with the runtime files
+# that the binary reads from its own directory (paths.Root). brain update downloads the archive
+# agent-brain_<version>_<os>_<arch>.tar.gz and checks it against checksums.txt.
+version: 2
+
+project_name: agent-brain
+
+builds:
+  - id: brain
+    main: ./cmd/brain
+    binary: brain
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w
+      - -X github.com/d0whc3r/agent-brain/internal/buildinfo.Version={{.Version}}
+      - -X github.com/d0whc3r/agent-brain/internal/buildinfo.Commit={{.Commit}}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    # brain update and get.sh expect the binary and its files at the top level.
+    wrap_in_directory: false
+    files:
+      - LICENSE
+      - CHANGELOG.md
+      - skills-lock.json
+      - skills/active
+      - skills/internal.json
+      - skills/third-party.json
+      - .agents/skills
+      - agents/*.md
+      - flows/*.md
+      - templates
+      - hooks/catalog.json
+      - hooks/opencode/session-premises.js
+      - mcp/link-targets.txt
+      - mcp/snippets/*.json
+      - mcp/snippets/obsidian.md
+      - plugins/brain-lsp/.lsp.json
+      - plugins/brain-lsp/.claude-plugin/plugin.json
+      - plugins/brain-lsp/scripts/ts-lsp.sh
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  disable: true
+
+release:
+  github:
+    owner: d0whc3r
+    name: agent-brain
+  # release-please creates the release and its notes. GoReleaser adds the archives to it.
+  mode: keep-existing

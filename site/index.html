@@ -57,7 +57,7 @@
               <a class="key key--primary" href="#install">Install it</a>
               <a class="key" href="https://github.com/d0whc3r/agent-brain">Read the source</a>
             </div>
-            <p class="terms">MIT licence. Needs Node 24, pnpm, and git.</p>
+            <p class="terms">MIT licence. Needs git, and Node for npx.</p>
           </div>
           <div class="before-after">
             <div class="said cut">
@@ -170,7 +170,7 @@ Flows that match this repo state: grill-plan, review-branch.</pre>
               </g>
               <g class="node" data-node style="--i: 4">
                 <rect x="560" y="476" width="240" height="72" rx="8" />
-                <text x="580" y="506">brain repo</text>
+                <text x="580" y="506">brain release</text>
                 <text class="sub" x="580" y="530">code only, updates skip your home</text>
               </g>
               <g class="node" data-node style="--i: 4">
@@ -383,7 +383,7 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
         <div class="container">
           <div class="head">
             <h2 id="tools-title">What the install sets up</h2>
-            <p class="lead">One script adds the session hook to each tool it finds.</p>
+            <p class="lead">One command adds the session hook to each tool it finds.</p>
           </div>
           <div class="table-wrap" tabindex="0" role="group" aria-label="Install per tool">
             <table class="stack-table">
@@ -398,7 +398,7 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
               <tbody>
                 <tr>
                   <th scope="row">Claude Code</th>
-                  <td data-label="Skills and agents">Linked from the checkout</td>
+                  <td data-label="Skills and agents">Linked from the release</td>
                   <td data-label="MCP servers">brain-premises, chrome-devtools</td>
                   <td data-label="Your one step">Start a new session</td>
                 </tr>
@@ -435,12 +435,13 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
           <div>
             <h2 id="install-title">Install with one command</h2>
             <p class="lead">
-              The installer asks where to put the repo and your rules, then shows a dry run.
+              The installer downloads the brain, asks where to put your rules, then shows a dry run.
             </p>
             <p class="after">
-              Add <code>-s -- --yes</code> to take every default.
+              Add <code>-s -- --yes</code> to take every default. Update later with
+              <code>brain update --apply</code>.
               <a href="https://github.com/d0whc3r/agent-brain/blob/master/docs/getting-started.md"
-                >Install by hand</a
+                >Install options</a
               >
             </p>
           </div>

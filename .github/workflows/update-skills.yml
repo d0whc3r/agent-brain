@@ -25,19 +25,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Update project skills
+        # brain skills update runs npx skills, which the runner image provides.
+        run: BRAIN_ROOT="$PWD" go run ./cmd/brain skills update --apply
+
+      - name: Confirm every catalog skill is present
+        run: BRAIN_ROOT="$PWD" go run ./cmd/brain skills check
+
       - name: Set up pnpm
         # A third-party action, so pin it to a commit.
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install dependencies
-        # bin/brain.mjs imports yaml.
         run: pnpm install --frozen-lockfile
-
-      - name: Update project skills
-        run: node bin/brain.mjs skills update --apply
-
-      - name: Confirm every catalog skill is present
-        run: node bin/brain.mjs skills check
 
       - name: Run the checks
         # A pull request from GITHUB_TOKEN starts no CI run, so check the update here.

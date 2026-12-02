@@ -15,13 +15,13 @@ Contents:
 
 ## Configuration files
 
-[The snippet files](../mcp/snippets/) define the MCP servers. [setup-config.mjs](../scripts/setup-config.mjs) expands `${HOME}` and `${BRAIN_ROOT}` when the installer registers each server.
+[The snippet files](../mcp/snippets/) define the MCP servers. `brain install` expands `${HOME}` and `${BRAIN_ROOT}` when it registers each server.
 
-The installer creates missing Claude Code and Codex configuration files. Before changing an existing file, it saves a `.brain-bak` copy. `scripts/uninstall.sh --remove-backups` removes those copies. Repeating the install produces the same configuration and preserves links to configuration files.
+The installer creates missing Claude Code and Codex configuration files. Before changing an existing file, it saves a `.brain-bak` copy. `brain uninstall --remove-backups` removes those copies. Repeating the install produces the same configuration and preserves links to configuration files.
 
 OpenCode reads its MCP configuration from dotfiles. Add `brain-premises` and `chrome-devtools` there from the snippet files.
 
-agy reads its MCP servers from the brain plugin. `node scripts/setup-config.mjs agy-plugin` writes the plugin to `.agents/linked/agy-plugin/brain` with the same snippets, and the install links `~/.gemini/config/plugins/brain` to it. `agy plugin validate .agents/linked/agy-plugin/brain` checks it the way agy loads it.
+agy reads its MCP servers from the brain plugin. `brain install` writes the plugin to `.agents/linked/agy-plugin/brain` of the brain files with the same snippets, and the install links `~/.gemini/config/plugins/brain` to it. `agy plugin validate .agents/linked/agy-plugin/brain` checks it the way agy loads it.
 
 The installer registers the session premises hook for Claude Code, Codex, OpenCode, and agy from [hooks/catalog.json](../hooks/catalog.json). `brain.config.json` in the brain home defines the scopes. The [catalog](catalog.md#hooks-and-settings) describes the hook and the Git confirmation rules. Codex does not run a new hook until you trust it in `/hooks`.
 
@@ -99,9 +99,9 @@ The general Obsidian MCP is optional for live vault metadata and UI commands. Fo
 
 ## Check MCP drift
 
-Run `brain mcp check` after an update. The installer and `pnpm run check` also run it. It starts a fresh stdio server, compares its code version and tool schemas with this checkout, and checks that its premise list matches the shared store. It writes no premise.
+Run `brain mcp check` after an update. The installer also runs it. It starts a fresh stdio server, compares its tool schemas with this `brain` binary, and checks that its premise list matches the shared store. It writes no premise.
 
-The server version is the semver of `package.json` with a build hash, such as `0.1.0+dfe89137017e`. The hash covers the source files and the dependency lock at startup. If those files change, an existing server rejects tool calls with a reconnect message. Reconnect `brain-premises`, or start a new app session, to load the current code and tool schemas. The check command does not restart connections that an app already holds.
+The server version is the release version with the commit, such as `0.1.0+dfe89137017e`. The server records the sha256 of its binary at startup. If the binary changes, an existing server rejects tool calls with a reconnect message. Reconnect `brain-premises`, or start a new app session, to load the current code and tool schemas. The check command does not restart connections that an app already holds.
 
 Older servers have no drift guard. If `premise_list` exposes no `scope` parameter, reconnect it. Until then, use `brain premise list --repo REPO --scope SCOPE` to keep scope filtering. An empty scope (`--scope ""`) returns only global rules.
 
