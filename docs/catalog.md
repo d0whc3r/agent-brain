@@ -213,7 +213,7 @@ The agent runs these. You can run them too.
 | `brain home` | The path of the brain home: your config, premises, notes, and skills |
 | `brain home migrate --from DIR [--apply]` | Copy the config, premises, notes, standing DoDs, and your flows and skills from an old checkout that kept them. It never overwrites a home file that you changed, and exits 1 on a conflict |
 | `brain home starters [--apply]` | List the starter premises of the template that your home lacks, and skip one that you removed. `--apply` adds them as candidates |
-| `brain home sync` | Commit each change of the home, rebase the commits on `origin`, push them, and check the premises. Exits 1 with the steps when the home has no origin or a rebase conflict |
+| `brain home sync` | Commit each change under the top-level paths of `templates/home`, warn about other changed files, rebase the commits on `origin`, push them, and check the premises. Exits 1 with the steps when the home has no origin or a rebase conflict |
 | `brain premise add TEXT --strength S --scope SCOPE --repo R [--id ID] [--source PATH] [--status candidate]` | Add a premise. Rejects a bad strength, an unknown scope, and text that looks like a secret. |
 | `brain premise seen ID --repo R --origin correction\|defect [--date YYYY-MM-DD]` | Record one repeat of a rule |
 | `brain premise promote ID` | Make a candidate active |

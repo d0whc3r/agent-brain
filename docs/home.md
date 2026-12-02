@@ -66,14 +66,14 @@ The install clones your home with every premise, note, standing DoD, flow, and s
 
 Run `brain home sync` after a change, or ask the agent to sync the brain. Claude Code asks you before the agent runs it. The command does four things:
 
-1. It commits each change under the top-level paths of `templates/home`, with the message `brain: sync from <host>`. It names each other untracked file in a warning and leaves it out of git.
-2. It rebases the commits on `origin`.
+1. It commits each change under the top-level paths of `templates/home`, with the message `brain: sync from <host>`. It names each other new, changed, or deleted file in a warning and does not commit it.
+2. It rebases the commits on `origin`. A change that it did not commit stays in the work tree.
 3. It pushes them.
 4. It checks the premises, as `brain premise check` does.
 
 The session hook of Claude Code, Codex, and OpenCode starts `git pull --ff-only` of the home at the start of each session, and does not wait for it. When both machines have new commits, that pull changes nothing, and `brain home sync` rebases them.
 
-`brain accept-skill` commits its own change. `brain home sync` commits every other change. These actions write to the home:
+`brain accept-skill` commits its own change. `brain home sync` commits every other change in the home layout. These actions write to the home:
 
 | Action | Changes in the home |
 | --- | --- |
