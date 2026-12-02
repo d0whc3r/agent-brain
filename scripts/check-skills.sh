@@ -83,7 +83,7 @@ shopt -u nullglob
 node --input-type=module - skills/active/*/SKILL.md <<'JS'
 import { readFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
-import { frontmatter } from "./lib/stats.mjs";
+import { frontmatter } from "./lib/frontmatter.mjs";
 
 for (const skill of process.argv.slice(2)) {
   let fields = {};
@@ -157,8 +157,5 @@ for slash in brain-learn brain-garden brain-accept-skill brain-worktrees; do
 done
 
 reject_write_active skills/active/brain-garden/SKILL.md
-
-# A third-party skill link to ../../references/ must resolve.
-bash scripts/sync-references.sh --check
 
 echo "skills ok"

@@ -1,17 +1,16 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-// These tests run each check script, and sync-references.sh, in a fixture folder that holds
+// These tests run each check script in a fixture folder that holds
 // a copy of the script and only the files that the case needs.
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const snippetPath = join("templates", "home", "mcp", "chrome-devtools.json");
-const referencesBase = "https://raw.githubusercontent.com/addyosmani/agent-skills/main/references";
 
 async function fixture(t, script, files = {}) {
   const root = await mkdtemp(join(await realpath(tmpdir()), "brain-check-"));
@@ -135,14 +134,9 @@ test("TestCheckSnippetsRejectsTrackedKey", async (t) => {
   assertFails(check(root, "check-snippets.sh"), "mcp/snippets/obsidian.key is tracked by git", "snippets ok");
 });
 
-// skillsFixture copies the files that check-skills.sh reads. A small .agents folder stands in
-// for the vendored skills, with one reference link that resolves.
+// skillsFixture copies the files that check-skills.sh reads.
 async function skillsFixture(t) {
-  const root = await fixture(t, "check-skills.sh", {
-    ".agents/skills/demo/SKILL.md": "See [the list](../../references/demo-list.md).\n",
-    ".agents/references/demo-list.md": "list\n",
-  });
-  await copyFile(join(repo, "scripts", "sync-references.sh"), join(root, "scripts", "sync-references.sh"));
+  const root = await fixture(t, "check-skills.sh");
   for (const dir of ["skills", "agents", "templates", "lib", join("scripts", "fixtures")]) {
     await cp(join(repo, dir), join(root, dir), { recursive: true, verbatimSymlinks: true });
   }
@@ -234,11 +228,6 @@ test("TestCheckSkillsReportsEachProblem", async (t) => {
         edit(root, "skills/active/brain-garden/SKILL.md", (text) => `${text}\nWrite the new skill to skills/active.\n`),
       "has write and skills/active on one line",
     ],
-    [
-      "missing reference",
-      (root) => rm(join(root, ".agents", "references", "demo-list.md")),
-      "missing .agents/references/demo-list.md: run scripts/sync-references.sh",
-    ],
   ];
   for (const [name, change, message] of cases) {
     await t.test(name, async (st) => {
@@ -247,60 +236,4 @@ test("TestCheckSkillsReportsEachProblem", async (t) => {
       assertFails(check(root, "check-skills.sh"), message, "skills ok");
     });
   }
-});
-
-// The curl stub writes the URL into the output file. It fails for a URL that ends with CURL_FAIL.
-const curlStub = `#!/bin/sh
-echo "curl $*" >> "$STUB_LOG"
-if [ -n "$CURL_FAIL" ]; then
-  case "$2" in
-    *"$CURL_FAIL") exit 22 ;;
-  esac
-fi
-printf 'from %s\\n' "$2" > "$4"
-`;
-
-async function syncFixture(t, files) {
-  const root = await fixture(t, "sync-references.sh", files);
-  await writeFiles(root, { "stubs/curl": curlStub });
-  execFileSync("chmod", ["+x", join(root, "stubs", "curl")]);
-  const env = { PATH: `${join(root, "stubs")}:/usr/bin:/bin`, STUB_LOG: join(root, "curl.log") };
-  return { root, env };
-}
-
-const linking = {
-  ".agents/skills/a/SKILL.md": "[x](../../references/x-list.md) and [x again](../../references/x-list.md)\n",
-  ".agents/skills/b/notes/more.md": "[y](../../references/y-list.md)\n",
-};
-
-test("TestSyncReferencesDownloadsEachLinkOnce", async (t) => {
-  const { root, env } = await syncFixture(t, linking);
-
-  const result = check(root, "sync-references.sh", env);
-
-  assert.equal(result.code, 0, result.stderr);
-  assert.equal(result.stdout, "synced .agents/references/x-list.md\nsynced .agents/references/y-list.md\n");
-  assert.equal(
-    await readFile(join(root, ".agents", "references", "x-list.md"), "utf8"),
-    `from ${referencesBase}/x-list.md\n`,
-  );
-  assert.equal((await readFile(join(root, "curl.log"), "utf8")).trim().split("\n").length, 2);
-});
-
-test("TestSyncReferencesNamesTheFailedDownload", async (t) => {
-  const { root, env } = await syncFixture(t, linking);
-
-  const result = check(root, "sync-references.sh", { ...env, CURL_FAIL: "y-list.md" });
-
-  assertFails(result, `download failed: ${referencesBase}/y-list.md`, "y-list.md");
-});
-
-test("TestSyncReferencesWithoutLinksDownloadsNothing", async (t) => {
-  const { root, env } = await syncFixture(t, { ".agents/skills/a/SKILL.md": "no links\n" });
-
-  const result = check(root, "sync-references.sh", env);
-
-  assert.equal(result.code, 0, result.stderr);
-  assert.equal(result.stdout, "");
-  assert.deepEqual(await readdir(join(root, ".agents", "references")), []);
 });

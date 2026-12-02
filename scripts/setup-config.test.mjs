@@ -210,13 +210,40 @@ test("TestCodexLinesNameEachServer", async (t) => {
 
   assert.equal(invoke("codex-add"), each("added", "to"));
   assert.equal(invoke("codex-add"), each("unchanged", "in"));
-  await writeFile(codex, (await readFile(codex, "utf8")).replace('"chrome-mcp"', '"chrome-mcp-old"'));
+  await writeFile(codex, (await readFile(codex, "utf8")).replace('["mcp"]', '["mcp-old"]'));
   assert.equal(
     invoke("codex-add"),
-    `unchanged MCP server brain-premises in ${codex}\nupdated MCP server chrome-devtools in ${codex}\n`,
+    `updated MCP server brain-premises in ${codex}\nunchanged MCP server chrome-devtools in ${codex}\n`,
   );
   assert.equal(invoke("codex-remove"), each("removed", "from"));
   assert.equal(invoke("codex-remove"), each("unchanged", "in"));
+});
+
+test("TestCodexAddKeepsUserChrome", async (t) => {
+  const { home, invoke } = await configHome(t);
+  const codex = join(home, ".codex", "config.toml");
+  invoke("codex-add");
+  await writeFile(codex, (await readFile(codex, "utf8")).replace('"chrome-mcp"', '"--mine"'));
+  const mine = await readFile(codex, "utf8");
+
+  assert.equal(
+    invoke("codex-add"),
+    `warning MCP server chrome-devtools in ${codex} is not the brain server, so it stays\nunchanged MCP server brain-premises in ${codex}\n`,
+  );
+  assert.equal(await readFile(codex, "utf8"), mine);
+});
+
+test("TestGuardRemoveKeepsUserRules", async (t) => {
+  const { home, invoke } = await configHome(t);
+  const path = join(home, ".claude", "settings.json");
+  await mkdir(dirname(path));
+  await writeFile(path, JSON.stringify({ permissions: { ask: ["Bash(git push:*)"] } }));
+
+  invoke("guard-add");
+  invoke("guard-add");
+  assert.deepEqual(JSON.parse(await readFile(path, "utf8")).permissions.ask.toSorted(), guardRules.toSorted());
+  assert.equal(invoke("guard-remove"), `removed git confirmation rules from ${path}\n`);
+  assert.deepEqual(JSON.parse(await readFile(path, "utf8")).permissions.ask, ["Bash(git push:*)"]);
 });
 
 test("TestCodexRemoveKeepsUserChrome", async (t) => {

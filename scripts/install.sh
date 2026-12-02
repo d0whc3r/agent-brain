@@ -4,7 +4,7 @@
 #
 # Usage: scripts/install.sh [--dry-run] [--home DIR] [--home-repo URL] [--no-git-guard] [--no-codex] [--no-lsp] [--help]
 #
-#   --dry-run        print what would change, and change nothing
+#   --dry-run        print what would change, and change nothing outside this checkout
 #   --home DIR       keep the brain home in DIR, and link ~/.local/share/agent-brain/home to it
 #   --home-repo URL  clone the brain home from your git repo when the home is empty
 #   --no-git-guard   skip the rules that ask before git commit, push, and destructive git commands
@@ -170,11 +170,16 @@ fi
 pass "node $(node --version)"
 
 step "Install dependencies"
-if [ "$dry_run" -eq 1 ]; then
+# The later steps run node with the yaml package, so a dry run installs a missing node_modules.
+# That changes only this checkout.
+if [ "$dry_run" -eq 1 ] && [ -d node_modules ]; then
   skip "skipped in a dry run"
 else
   # devEngines.packageManager in package.json names pnpm, so npm install refuses this repo.
   if ! command -v pnpm >/dev/null 2>&1; then
+    if [ "$dry_run" -eq 1 ]; then
+      fail "node_modules is missing and pnpm not found. Run without --dry-run first, or install pnpm and run pnpm install."
+    fi
     npm install -g --no-audit --no-fund --loglevel=error pnpm ||
       fail "npm install -g pnpm failed. Install pnpm by hand: https://pnpm.io/installation"
     pass "npm install -g pnpm"
@@ -444,7 +449,8 @@ else
   pass "third-party skills are present"
   node bin/brain.mjs premise list >/dev/null
   pass "brain premise list works"
-  mcp_check="$("$bin_dir/brain" mcp check)"
+  # $bin_dir/brain can be a file of the user that link_one kept, so run the checkout.
+  mcp_check="$(node "$root/bin/brain.mjs" mcp check)"
   pass "$mcp_check"
 fi
 end_step

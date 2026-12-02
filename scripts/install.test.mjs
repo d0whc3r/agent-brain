@@ -424,6 +424,17 @@ test("TestInstallKeepsAFileWhereALinkGoes", async (t) => {
   assert.equal(lines(out, new RegExp(`${file} exists and is not a link, so the install keeps it`, "u")).length, 2);
 });
 
+test("TestInstallVerifiesWithoutTheBinOfTheUser", async (t) => {
+  const box = await sandbox(t);
+  const { bin } = paths(box);
+  await mkdir(dirname(bin), { recursive: true });
+  await writeFile(bin, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+
+  installOk(box);
+
+  assert.equal(await readFile(bin, "utf8"), "#!/bin/sh\nexit 1\n");
+});
+
 test("TestChromeDevtoolsOfTheUserStays", async (t) => {
   const box = await sandbox(t);
   const config = join(box.home, ".claude.json");
@@ -774,6 +785,22 @@ test("TestInstallDryRunChangesNothing", async (t) => {
   assert.deepEqual(await readdir(box.home), [".codex"], "a dry run writes nothing");
   assert.equal(await readText(box.log), "", "a dry run runs no pnpm and no claude");
   assert.ok(!(await exists(join(box.root, ".agents", "linked"))));
+});
+
+// The pnpm stub links node_modules, as pnpm install adds it.
+const pnpmAddsModules = `${stub}ln -s "${repo}/node_modules" node_modules
+`;
+
+test("TestInstallDryRunAddsMissingNodeModules", async (t) => {
+  const box = await sandbox(t);
+  await rm(join(box.root, "node_modules"));
+  await addTool(box, "pnpm", pnpmAddsModules);
+
+  const { code, out } = run(box, "install.sh", { flags: ["--dry-run"] });
+
+  assert.equal(code, 0, out);
+  assert.equal(await readText(box.log), "pnpm install --frozen-lockfile --loglevel=error\n");
+  assert.deepEqual(await readdir(box.home), [".codex"], "a dry run writes nothing in the home");
 });
 
 test("TestUninstallDryRunRemovesNothing", async (t) => {

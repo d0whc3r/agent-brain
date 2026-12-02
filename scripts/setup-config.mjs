@@ -20,7 +20,7 @@ import {
   writeConfig,
   writeEntryStatus,
 } from "../hooks/install.mjs";
-import { chromeDeny, guardRules, setChromeDeny, setGuards } from "../lib/permissions.mjs";
+import { chromeDeny, guardEntry, recordGuards, setChromeDeny } from "../lib/permissions.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const servers = ["brain-premises", "chrome-devtools"];
@@ -152,12 +152,6 @@ function editSettings(home, add, entry) {
   return 0;
 }
 
-const guardEntry = (add) => ({
-  change: (settings) => setGuards(settings, add),
-  has: (text) => guardRules.some((rule) => text.includes(rule)),
-  label: "git confirmation rules",
-});
-
 const chromeDenyEntry = (add) => ({
   change: (settings) => setChromeDeny(settings, add),
   has: (text) => text.includes(chromeDeny),
@@ -188,12 +182,12 @@ function writeOpencodeAgents() {
   return 0;
 }
 
-// codexServers names the servers that editCodex manages. A remove keeps a chrome-devtools
-// table that differs from the snippet, because it can belong to the user.
-function codexServers({ path, before, tables, add }) {
+// codexServers names the servers that editCodex manages. An add and a remove keep a
+// chrome-devtools table that differs from the snippet, because it can belong to the user.
+function codexServers({ path, before, tables }) {
   const chrome = "chrome-devtools";
   const chromeTable = tables[servers.indexOf(chrome)];
-  if (add || before === undefined || !hasTable(before, `mcp_servers.${chrome}`) || before.includes(chromeTable)) {
+  if (before === undefined || !hasTable(before, `mcp_servers.${chrome}`) || before.includes(chromeTable)) {
     return servers;
   }
   process.stdout.write(`warning MCP server ${chrome} in ${path} is not the brain server, so it stays\n`);
@@ -207,7 +201,7 @@ function editCodex(vars, add) {
   const initial = add ? "" : undefined;
   const before = existsSync(path) ? readFileSync(path, "utf8") : initial;
   const tables = servers.map((name) => tomlTable(name, render(name, vars)));
-  const names = codexServers({ path, before, tables, add });
+  const names = codexServers({ path, before, tables });
   const statuses = names.map((name) =>
     entryStatus(
       before !== undefined && hasTable(before, `mcp_servers.${name}`),
@@ -226,7 +220,7 @@ function editCodex(vars, add) {
     names.map((name) => `mcp_servers.${name}`),
   ).trimEnd();
   if (add) {
-    out += `${out ? "\n\n" : ""}${tables.join("\n\n")}`;
+    out += `${out ? "\n\n" : ""}${names.map((name) => tables[servers.indexOf(name)]).join("\n\n")}`;
   }
   writeConfig(path, out ? `${out}\n` : "");
   return 0;
@@ -321,8 +315,15 @@ const commands = {
   },
   "hooks-apply": (arg, vars) => applyHooks(vars.home, vars.root, new Set(arg ? arg.split(",") : [])),
   "hooks-remove": (_arg, vars) => removeHooks(vars.home, vars.root),
-  "guard-add": (_arg, vars) => editSettings(vars.home, true, guardEntry(true)),
-  "guard-remove": (_arg, vars) => editSettings(vars.home, false, guardEntry(false)),
+  "guard-add": (_arg, vars) => {
+    recordGuards(vars.home, true);
+    return editSettings(vars.home, true, guardEntry(vars.home, true));
+  },
+  "guard-remove": (_arg, vars) => {
+    editSettings(vars.home, false, guardEntry(vars.home, false));
+    recordGuards(vars.home, false);
+    return 0;
+  },
   "chrome-deny-add": (_arg, vars) => editSettings(vars.home, true, chromeDenyEntry(true)),
   "chrome-deny-remove": (_arg, vars) => editSettings(vars.home, false, chromeDenyEntry(false)),
   "opencode-agents": () => writeOpencodeAgents(),
