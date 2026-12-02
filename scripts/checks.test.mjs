@@ -142,6 +142,7 @@ async function skillsFixture(t) {
     ".agents/skills/demo/SKILL.md": "See [the list](../../references/demo-list.md).\n",
     ".agents/references/demo-list.md": "list\n",
   });
+  await copyFile(join(repo, "scripts", "sync-references.sh"), join(root, "scripts", "sync-references.sh"));
   for (const dir of ["skills", "agents", "templates", "lib", join("scripts", "fixtures")]) {
     await cp(join(repo, dir), join(root, dir), { recursive: true, verbatimSymlinks: true });
   }

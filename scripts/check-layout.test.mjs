@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFile, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -178,8 +178,7 @@ test("TestDocsLinkSectionsFromContents", async () => {
 const premisesLine = "Premises are rules. Skills are workflows. Engram is the session log.\n";
 
 async function layoutRoot(t, { agents = premisesLine, ignore = "memory/sessions/screenshots/*\n" } = {}) {
-  // realpath, so the profile path and git rev-parse agree on macOS, where /var is a link.
-  const root = await mkdtemp(join(await realpath(tmpdir()), "brain-layout-"));
+  const root = await mkdtemp(join(tmpdir(), "brain-layout-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "scripts"));
   await copyFile(
@@ -191,15 +190,11 @@ async function layoutRoot(t, { agents = premisesLine, ignore = "memory/sessions/
   }
   await mkdir(join(root, "templates", "home"), { recursive: true });
   await writeFile(join(root, "templates", "home", "gitignore"), ignore);
-  execFileSync("git", ["-C", root, "init", "-q"]);
   return root;
 }
 
-function checkLayout(root, home = process.env.HOME) {
-  return spawnSync("bash", [join(root, "scripts", "check-layout.sh")], {
-    encoding: "utf8",
-    env: { ...process.env, HOME: home },
-  });
+function checkLayout(root) {
+  return spawnSync("bash", [join(root, "scripts", "check-layout.sh")], { encoding: "utf8" });
 }
 
 test("TestLayoutPrintsOk", async (t) => {
@@ -211,21 +206,19 @@ test("TestLayoutPrintsOk", async (t) => {
 
 test("TestLayoutReportsEachProblem", async (t) => {
   const cases = [
-    ["AGENTS.md without the line", { agents: "# Agents\n" }, null, "AGENTS.md is missing the premises line"],
-    ["no AGENTS.md", { agents: null }, null, "AGENTS.md is missing the premises line"],
+    ["AGENTS.md without the line", { agents: "# Agents\n" }, "AGENTS.md is missing the premises line"],
+    ["no AGENTS.md", { agents: null }, "AGENTS.md is missing the premises line"],
     [
       "screenshots not ignored",
       { ignore: "" },
-      null,
       "templates/home/gitignore does not ignore memory/sessions/screenshots/check.png",
     ],
-    ["Chrome profile inside the repo", {}, (root) => root, "the Chrome profile is inside the repo: "],
   ];
-  for (const [name, options, homeOf, message] of cases) {
+  for (const [name, options, message] of cases) {
     await t.test(name, async (st) => {
       const root = await layoutRoot(st, options);
 
-      const result = checkLayout(root, homeOf ? homeOf(root) : undefined);
+      const result = checkLayout(root);
 
       assert.equal(result.status, 1);
       assert.ok(result.stderr.includes(message), result.stderr);

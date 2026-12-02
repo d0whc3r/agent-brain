@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 const script = fileURLToPath(new URL("ts-lsp.sh", import.meta.url));
 
 // fake makes a bin folder with a stub language server, and one project for each TypeScript
-// version. Each stub prints its name and its arguments.
+// version. Each stub prints its name and its arguments. node_modules/.bin/tsc belongs to
+// another package, so the script must not run it.
 async function fake(t, { server = true } = {}) {
   const base = await mkdtemp(join(await realpath(tmpdir()), "brain-ts-lsp-"));
   t.after(() => rm(base, { recursive: true, force: true }));
@@ -24,7 +25,8 @@ async function fake(t, { server = true } = {}) {
       join(project, "typescript", "package.json"),
       `{\n  "name": "typescript",\n  "version": "${version}"\n}\n`,
     );
-    await stub(join(project, ".bin"), "tsc", "tsc");
+    await stub(join(project, "typescript", "bin"), "tsc", "tsc");
+    await stub(join(project, ".bin"), "tsc", "other-tsc");
   }
   return base;
 }

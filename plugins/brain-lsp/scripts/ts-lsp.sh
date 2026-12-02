@@ -6,9 +6,11 @@
 set -euo pipefail
 
 project="${CLAUDE_PROJECT_DIR:-$PWD}"
-major="$(sed -n 's/^ *"version": *"\([0-9]*\)\..*/\1/p' "$project/node_modules/typescript/package.json" 2>/dev/null | head -n 1 || true)"
+typescript="$project/node_modules/typescript"
+major="$(sed -n 's/^ *"version": *"\([0-9]*\)\..*/\1/p' "$typescript/package.json" 2>/dev/null | head -n 1 || true)"
 if [ "${major:-0}" -ge 7 ]; then
-  exec "$project/node_modules/.bin/tsc" --lsp -stdio
+  # Another package, such as the npm package tsc, can own node_modules/.bin/tsc.
+  exec "$typescript/bin/tsc" --lsp -stdio
 fi
 
 if ! command -v typescript-language-server >/dev/null 2>&1; then

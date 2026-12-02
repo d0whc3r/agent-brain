@@ -17,20 +17,16 @@ import {
   jsonChange,
   parseJson,
   removeHooks,
-  setCodexHook,
-  setHook,
   writeConfig,
   writeEntryStatus,
 } from "../hooks/install.mjs";
 import { chromeDeny, guardRules, setChromeDeny, setGuards } from "../lib/permissions.mjs";
 
-export { setCodexHook, setHook };
-
 const root = fileURLToPath(new URL("..", import.meta.url));
 const servers = ["brain-premises", "chrome-devtools"];
 
 // The brain block in a global instruction file, between these markers.
-const blockStart = "<!-- brain:start -->";
+export const blockStart = "<!-- brain:start -->";
 const blockEnd = "<!-- brain:end -->";
 
 // setBlock removes the brain block from text, then appends block when it is set.
@@ -156,12 +152,6 @@ function editSettings(home, add, entry) {
   return 0;
 }
 
-const hookEntry = (command) => ({
-  change: (settings) => setHook(settings, command),
-  has: (text) => text.includes(hookMarker),
-  label: "session premises hook",
-});
-
 const guardEntry = (add) => ({
   change: (settings) => setGuards(settings, add),
   has: (text) => guardRules.some((rule) => text.includes(rule)),
@@ -198,6 +188,18 @@ function writeOpencodeAgents() {
   return 0;
 }
 
+// codexServers names the servers that editCodex manages. A remove keeps a chrome-devtools
+// table that differs from the snippet, because it can belong to the user.
+function codexServers({ path, before, tables, add }) {
+  const chrome = "chrome-devtools";
+  const chromeTable = tables[servers.indexOf(chrome)];
+  if (add || before === undefined || !hasTable(before, `mcp_servers.${chrome}`) || before.includes(chromeTable)) {
+    return servers;
+  }
+  process.stdout.write(`warning MCP server ${chrome} in ${path} is not the brain server, so it stays\n`);
+  return servers.filter((name) => name !== chrome);
+}
+
 // editCodex removes the brain MCP server tables from ~/.codex/config.toml, then adds them
 // back when add is true. It prints one status line for each server.
 function editCodex(vars, add) {
@@ -205,10 +207,15 @@ function editCodex(vars, add) {
   const initial = add ? "" : undefined;
   const before = existsSync(path) ? readFileSync(path, "utf8") : initial;
   const tables = servers.map((name) => tomlTable(name, render(name, vars)));
-  const statuses = servers.map((name, i) =>
-    entryStatus(before !== undefined && hasTable(before, `mcp_servers.${name}`), add, !before?.includes(tables[i])),
+  const names = codexServers({ path, before, tables, add });
+  const statuses = names.map((name) =>
+    entryStatus(
+      before !== undefined && hasTable(before, `mcp_servers.${name}`),
+      add,
+      !before?.includes(tables[servers.indexOf(name)]),
+    ),
   );
-  for (const [i, name] of servers.entries()) {
+  for (const [i, name] of names.entries()) {
     writeEntryStatus(statuses[i], `MCP server ${name}`, path);
   }
   if (statuses.every((status) => status === "unchanged")) {
@@ -216,7 +223,7 @@ function editCodex(vars, add) {
   }
   let out = dropTables(
     before,
-    servers.map((name) => `mcp_servers.${name}`),
+    names.map((name) => `mcp_servers.${name}`),
   ).trimEnd();
   if (add) {
     out += `${out ? "\n\n" : ""}${tables.join("\n\n")}`;
@@ -312,8 +319,6 @@ const commands = {
     process.stdout.write(`${claudeMcpState(arg, vars)}\n`);
     return 0;
   },
-  "hook-add": (arg, vars) => editSettings(vars.home, true, hookEntry(arg)),
-  "hook-remove": (_arg, vars) => editSettings(vars.home, false, hookEntry("")),
   "hooks-apply": (arg, vars) => applyHooks(vars.home, vars.root, new Set(arg ? arg.split(",") : [])),
   "hooks-remove": (_arg, vars) => removeHooks(vars.home, vars.root),
   "guard-add": (_arg, vars) => editSettings(vars.home, true, guardEntry(true)),
@@ -334,7 +339,7 @@ function main(args) {
   const [cmd, arg] = args;
   if (!Object.hasOwn(commands, cmd)) {
     process.stderr.write(
-      "usage: setup-config.mjs changelog OLD_VERSION | claude-json NAME | claude-mcp-state NAME | hook-add COMMAND | hook-remove | hooks-apply | hooks-remove | guard-add | guard-remove | chrome-deny-add | chrome-deny-remove | codex-add | codex-remove | codex-trust-clean [OLD_ROOT] | codex-trust-remove [OLD_ROOT] | opencode-agents | instructions-add FILE | instructions-remove FILE\n",
+      "usage: setup-config.mjs changelog OLD_VERSION | claude-json NAME | claude-mcp-state NAME | hooks-apply | hooks-remove | guard-add | guard-remove | chrome-deny-add | chrome-deny-remove | codex-add | codex-remove | codex-trust-clean [OLD_ROOT] | codex-trust-remove [OLD_ROOT] | opencode-agents | instructions-add FILE | instructions-remove FILE\n",
     );
     return 1;
   }

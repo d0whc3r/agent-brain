@@ -21,7 +21,7 @@ Do not put a hook file in a team repository. These hooks are user-level, so they
 ## Add a hook
 
 1. Add a script under `bin/` or `hooks/` that reads JSON on stdin and exits 0 when it has nothing to say.
-2. Add one catalog row per tool. Use `${BRAIN_ROOT}` in a command. Give an OpenCode row `plugin` and `linkName`.
+2. Add one catalog row per tool. Use `"${BRAIN_ROOT}/..."` in a command, in double quotes, because the checkout path can hold a space. Give an OpenCode row `plugin` and `linkName`.
 3. Keep the command free of network calls. A context hook fails open. A guard hook must deny, not rewrite the command.
 4. Add a `node --test` case with a JSON fixture.
 5. Run `scripts/install.sh`. For Codex, trust the new hook once in `/hooks`.

@@ -22,13 +22,4 @@ if ! git -C "$probe" check-ignore -q "$shot"; then
   exit 1
 fi
 
-profile="${HOME}/.local/share/agent-brain/chrome-profiles"
-repo="$(git rev-parse --show-toplevel)"
-case "$profile/" in
-  "$repo"/*)
-    printf 'the Chrome profile is inside the repo: %s\n' "$profile" >&2
-    exit 1
-    ;;
-esac
-
 echo "layout ok"

@@ -37,20 +37,6 @@ export function setCommandHook(config, hook) {
   return { ...config, hooks };
 }
 
-function sessionHook(command) {
-  return { event: "SessionStart", marker: hookMarker, command };
-}
-
-// setHook removes the brain SessionStart hook, then adds command when it is set.
-export function setHook(settings, command) {
-  return setCommandHook(settings, sessionHook(command));
-}
-
-// setCodexHook writes the same SessionStart command into Codex hooks.json.
-export function setCodexHook(config, command) {
-  return setCommandHook(config, sessionHook(command));
-}
-
 // loadCatalog reads the hook list.
 export function loadCatalog(dir = root) {
   return JSON.parse(readFileSync(join(dir, "hooks", "catalog.json"), "utf8"));

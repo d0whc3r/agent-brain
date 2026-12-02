@@ -58,15 +58,20 @@ export async function markerTime(path) {
   }
 }
 
-// loadPremiseText caches one directory until the premise folder changes.
+// loadPremiseText caches one directory until the premise folder changes. A failure caches no
+// text, so the script runs again only after the premise folder changes.
 export async function loadPremiseText(cwd, run = runPremises) {
   const mtime = await markerTime(join(brainHome(), "memory", "premises"));
   const hit = cache.get(cwd);
   if (hit && hit.mtime === mtime) {
     return hit.text;
   }
-  const text = await run(cwd);
-  cache.set(cwd, { mtime, text });
+  let text = "";
+  try {
+    text = await run(cwd);
+  } finally {
+    cache.set(cwd, { mtime, text });
+  }
   return text;
 }
 

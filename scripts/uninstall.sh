@@ -136,11 +136,13 @@ report_links
 step "Remove MCP servers from Claude Code"
 if command -v claude >/dev/null 2>&1; then
   for name in brain-premises chrome-devtools; do
-    if [ "$dry_run" -eq 1 ]; then
-      registered="$(node scripts/setup-config.mjs claude-mcp-state "$name")"
-    elif claude mcp remove -s user "$name" >/dev/null 2>&1; then
-      registered=yes
-    else
+    registered="$(node scripts/setup-config.mjs claude-mcp-state "$name")"
+    # A chrome-devtools server that differs from the brain snippet can belong to the user.
+    if [ "$name" = chrome-devtools ] && [ "$registered" = different ]; then
+      warn "Claude Code has another MCP server named chrome-devtools, so the uninstall keeps it."
+      continue
+    fi
+    if [ "$dry_run" -eq 0 ] && ! claude mcp remove -s user "$name" >/dev/null 2>&1; then
       registered=missing
     fi
     if [ "$registered" = missing ]; then

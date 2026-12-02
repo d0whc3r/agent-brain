@@ -79,3 +79,14 @@ test("TestLoadPremiseTextReportsStderr", async (t) => {
   const repo = join(import.meta.dirname, "..", "..");
   await assert.rejects(loadPremiseText(repo), /session-premises exited 1: [\s\S]*EISDIR/u);
 });
+
+test("TestLoadPremiseTextCachesAFailure", async () => {
+  let calls = 0;
+  const fail = async () => {
+    calls += 1;
+    throw new Error("down");
+  };
+  await assert.rejects(loadPremiseText("/cache-failure", fail), /down/u);
+  assert.equal(await loadPremiseText("/cache-failure", fail), "");
+  assert.equal(calls, 1);
+});

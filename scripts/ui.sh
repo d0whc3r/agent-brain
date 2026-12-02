@@ -173,6 +173,7 @@ report() {
       added\ * | updated\ * | removed\ *) change "${line%% *}" "$type" "${line#* }" ;;
       unchanged\ * | '') ;;
       skipped\ *) skip "$line" ;;
+      warning\ *) warn "${line#* }" ;;
       *) pass "$line" ;;
     esac
   done

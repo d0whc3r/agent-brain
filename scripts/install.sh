@@ -92,6 +92,10 @@ link_one() {
   if [ "$current" = "$source" ]; then
     return
   fi
+  if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+    warn "$dest exists and is not a link, so the install keeps it. Move it, then run this script again."
+    return
+  fi
   if [ "$dry_run" -eq 0 ]; then
     mkdir -p "$(dirname "$dest")"
     ln -sfn "$source" "$dest"
@@ -251,10 +255,11 @@ link_lsp() {
   fi
   if ! command -v ty >/dev/null 2>&1; then
     if command -v uv >/dev/null 2>&1; then
-      if [ "$dry_run" -eq 0 ]; then
-        uv tool install --quiet ty
+      if [ "$dry_run" -eq 1 ] || uv tool install --quiet ty; then
+        change added lsp "ty with uv tool install"
+      else
+        warn "uv tool install ty failed, so Python files get no language server. Install it by hand: uv tool install ty"
       fi
-      change added lsp "ty with uv tool install"
     else
       warn "uv not found, so the install cannot add ty, and Python files get no language server. Install uv: brew install uv"
     fi
@@ -340,6 +345,11 @@ if command -v claude >/dev/null 2>&1; then
   for name in brain-premises chrome-devtools; do
     state="$(node scripts/setup-config.mjs claude-mcp-state "$name")"
     if [ "$state" = same ]; then
+      continue
+    fi
+    # A chrome-devtools server that differs from the brain snippet can belong to the user.
+    if [ "$name" = chrome-devtools ] && [ "$state" = different ]; then
+      warn "Claude Code has another MCP server named chrome-devtools, so the install keeps it. Remove it to use the brain server: claude mcp remove -s user chrome-devtools"
       continue
     fi
     if [ "$dry_run" -eq 0 ]; then
@@ -434,7 +444,8 @@ else
   pass "third-party skills are present"
   node bin/brain.mjs premise list >/dev/null
   pass "brain premise list works"
-  pass "$("$bin_dir/brain" mcp check)"
+  mcp_check="$("$bin_dir/brain" mcp check)"
+  pass "$mcp_check"
 fi
 end_step
 

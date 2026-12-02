@@ -17,7 +17,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -401,6 +401,42 @@ test("TestInstallWarnsWithoutUv", async (t) => {
   const { out } = installOk(box);
 
   assert.equal(lines(out, /uv not found, so the install cannot add ty/u).length, 2, "the summary repeats it");
+});
+
+test("TestInstallWarnsWhenUvFails", async (t) => {
+  const box = await sandbox(t, ["node", "pnpm", "claude", "uv", "gopls", "buf", "typescript-language-server"]);
+
+  const { out } = installOk(box, { env: { STUB_FAIL: "uv install" } });
+
+  assert.equal(lines(out, /uv tool install ty failed, so Python files get no language server/u).length, 2);
+});
+
+test("TestInstallKeepsAFileWhereALinkGoes", async (t) => {
+  const box = await sandbox(t);
+  const agent = (await readdir(join(box.root, "agents"))).find((name) => name.endsWith(".md"));
+  const file = join(paths(box).agents, agent);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, "mine\n");
+
+  const { out } = installOk(box);
+
+  assert.equal(await readFile(file, "utf8"), "mine\n");
+  assert.equal(lines(out, new RegExp(`${file} exists and is not a link, so the install keeps it`, "u")).length, 2);
+});
+
+test("TestChromeDevtoolsOfTheUserStays", async (t) => {
+  const box = await sandbox(t);
+  const config = join(box.home, ".claude.json");
+  const mine = { type: "stdio", command: "mine", args: [] };
+  await writeFile(config, JSON.stringify({ mcpServers: { "chrome-devtools": mine } }));
+
+  const { out } = installOk(box);
+  assert.match(out, /Claude Code has another MCP server named chrome-devtools, so the install keeps it/u);
+  assert.equal(run(box, "uninstall.sh").code, 0);
+
+  const log = await readText(box.log);
+  assert.doesNotMatch(log, /^claude mcp (remove|add-json) -s user chrome-devtools/mu);
+  assert.deepEqual(JSON.parse(await readFile(config, "utf8")).mcpServers["chrome-devtools"], mine);
 });
 
 // The npm stub copies itself to pnpm on install -g, as npm install -g pnpm adds pnpm to PATH.

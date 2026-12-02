@@ -7,9 +7,11 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { chromeDeny, guardRules, setChromeDeny, setGuards } from "../lib/permissions.mjs";
-import { changesSince, dropTables, setCodexHook, setHook, tomlTable } from "./setup-config.mjs";
+import { changesSince, dropTables, tomlTable } from "./setup-config.mjs";
 
-test("TestSetHookReplacesOnlyBrainHook", () => {
+test("TestHooksApplyReplacesOnlyBrainHook", async (t) => {
+  const { home, invoke } = await configHome(t);
+  const path = join(home, ".claude", "settings.json");
   const other = { type: "command", command: "other-hook" };
   const settings = {
     model: "opus",
@@ -20,32 +22,22 @@ test("TestSetHookReplacesOnlyBrainHook", () => {
       ],
     },
   };
+  await mkdir(dirname(path));
+  await writeFile(path, JSON.stringify(settings));
 
-  const added = setHook(settings, "node /new/bin/session-premises.mjs");
+  invoke("hooks-apply", "codex,opencode");
+  const added = JSON.parse(await readFile(path, "utf8"));
   assert.equal(added.model, "opus");
   assert.equal(added.hooks.SessionStart.length, 2);
   assert.deepEqual(added.hooks.SessionStart[0].hooks, [other]);
-  assert.equal(added.hooks.SessionStart[1].hooks[0].command, "node /new/bin/session-premises.mjs");
-  assert.deepEqual(setHook(added, "node /new/bin/session-premises.mjs"), added);
+  assert.match(added.hooks.SessionStart[1].hooks[0].command, /^node ".*\/bin\/session-premises\.mjs" 2>/u);
+  const text = await readFile(path, "utf8");
+  invoke("hooks-apply", "codex,opencode");
+  assert.equal(await readFile(path, "utf8"), text);
 
-  const removed = setHook(added, "");
+  invoke("hooks-remove");
+  const removed = JSON.parse(await readFile(path, "utf8"));
   assert.deepEqual(removed.hooks.SessionStart, [{ matcher: "startup", hooks: [other] }]);
-});
-
-test("TestSetCodexHookKeepsOtherHooks", () => {
-  const other = { type: "command", command: "herdr-state", timeout: 10 };
-  const config = { hooks: { SessionStart: [{ hooks: [other] }] } };
-  const command = "node /brain/bin/session-premises.mjs 2>/dev/null || true";
-
-  const added = setCodexHook(config, command);
-  assert.equal(added.hooks.SessionStart.length, 2);
-  assert.deepEqual(added.hooks.SessionStart[0].hooks, [other]);
-  assert.equal(added.hooks.SessionStart[1].hooks[0].command, command);
-  assert.equal(added.hooks.SessionStart[1].hooks[0].timeout, 10);
-  assert.deepEqual(setCodexHook(added, command), added);
-
-  const removed = setCodexHook(added, "");
-  assert.deepEqual(removed.hooks.SessionStart, [{ hooks: [other] }]);
 });
 
 test("TestCodexTables", () => {
@@ -92,15 +84,15 @@ test("TestInstallCreatesConfig", async (t) => {
   const { home, invoke } = await configHome(t);
   const settings = join(home, ".claude", "settings.json");
   const codex = join(home, ".codex", "config.toml");
-  invoke("hook-add", "node /brain/bin/session-premises.mjs");
+  invoke("hooks-apply", "codex,opencode");
   invoke("codex-add");
   const hookText = await readFile(settings, "utf8");
   const codexText = await readFile(codex, "utf8");
-  assert.equal(JSON.parse(hookText).hooks.SessionStart[0].hooks[0].command, "node /brain/bin/session-premises.mjs");
+  assert.match(JSON.parse(hookText).hooks.SessionStart[0].hooks[0].command, /bin\/session-premises\.mjs/u);
   assert.match(codexText, /\[mcp_servers\.brain-premises\]/u);
   assert.match(codexText, /\[mcp_servers\.chrome-devtools\]/u);
 
-  invoke("hook-add", "node /brain/bin/session-premises.mjs");
+  invoke("hooks-apply", "codex,opencode");
   invoke("codex-add");
   assert.equal(await readFile(settings, "utf8"), hookText);
   assert.equal(await readFile(codex, "utf8"), codexText);
@@ -124,7 +116,7 @@ test("TestHooksApplyWritesThreeTools", async (t) => {
   const codex = JSON.parse(await readFile(codexHooks, "utf8"));
   const link = join(plugins, "brain-session-premises.js");
   const command = settings.hooks.SessionStart[0].hooks[0].command;
-  assert.match(command, /session-premises\.mjs 2>\/dev\/null \|\| true$/u);
+  assert.match(command, /session-premises\.mjs" 2>\/dev\/null \|\| true$/u);
   assert.equal(codex.hooks.SessionStart[0].hooks[0].command, "herdr-state");
   assert.equal(codex.hooks.SessionStart[1].hooks[0].command, command);
   assert.equal(await readlink(link), fileURLToPath(new URL("../hooks/opencode/session-premises.js", import.meta.url)));
@@ -153,7 +145,7 @@ test("TestHooksApplyWritesThreeTools", async (t) => {
 
 test("TestRemoveSkipsMissingConfig", async (t) => {
   const { home, invoke } = await configHome(t);
-  invoke("hook-remove");
+  invoke("hooks-remove");
   invoke("codex-remove");
   assert.deepEqual(await readdir(home), []);
 });
@@ -225,6 +217,21 @@ test("TestCodexLinesNameEachServer", async (t) => {
   );
   assert.equal(invoke("codex-remove"), each("removed", "from"));
   assert.equal(invoke("codex-remove"), each("unchanged", "in"));
+});
+
+test("TestCodexRemoveKeepsUserChrome", async (t) => {
+  const { home, invoke } = await configHome(t);
+  const codex = join(home, ".codex", "config.toml");
+  invoke("codex-add");
+  await writeFile(codex, (await readFile(codex, "utf8")).replace('"chrome-mcp"', '"--mine"'));
+
+  assert.equal(
+    invoke("codex-remove"),
+    `warning MCP server chrome-devtools in ${codex} is not the brain server, so it stays\nremoved MCP server brain-premises from ${codex}\n`,
+  );
+  const after = await readFile(codex, "utf8");
+  assert.doesNotMatch(after, /brain-premises/u);
+  assert.match(after, /\[mcp_servers\.chrome-devtools\][\s\S]*"--mine"/u);
 });
 
 test("TestDryRunWritesNothing", async (t) => {
