@@ -20,7 +20,7 @@ Contents:
 | --- | --- | --- |
 | Node 24 or later | Runs `brain` | `node --version` |
 | pnpm | Installs the dependencies | The install script adds pnpm with `npm install -g pnpm` when it is missing |
-| Claude Code, OpenCode, or Codex | The chat | Open a new session after install |
+| Claude Code, OpenCode, Codex, or agy | The chat | Open a new session after install |
 | `~/.local/bin` on `PATH` | The agent finds `brain` | The install script prints the export line when it is missing |
 | A git repo | The code you talk about | `brain.config.json` maps it to a scope |
 
@@ -43,6 +43,7 @@ To update, run `brain update` to see how many commits the checkout is behind ori
 | `--home DIR` | Keeps the brain home in `DIR`, and links `~/.local/share/agent-brain/home` to it. Use it with a clone of your private home repo |
 | `--no-git-guard` | Skips the rules that make Claude Code ask before `git commit`, `git push`, and destructive git commands |
 | `--no-codex` | Skips the Codex MCP servers, hook, and instructions. The install also skips Codex when `~/.codex` does not exist |
+| `--no-agy` | Skips the brain plugin for agy. The install also skips agy when `~/.gemini` does not exist |
 | `--no-lsp` | Skips the `brain-lsp` plugin and its language servers |
 
 A part that an option skips keeps what an earlier install added. `scripts/uninstall.sh` removes it.
@@ -53,11 +54,13 @@ The script links `brain`, links the brain skills and the third-party skills from
 
 A step that changes nothing prints one line. A step that changes something prints one line for each change. The summary counts the installed items and the changes of this run. The `Next` list shows only the steps that apply to you.
 
-The install registers that hook for Claude Code, Codex, and OpenCode. Codex does not run it until you trust it in `/hooks`.
+The install registers that hook for Claude Code, Codex, OpenCode, and agy. Codex does not run it until you trust it in `/hooks`.
 
 Start a new chat after install. The old chat does not see the new skills.
 
 OpenCode reads MCP servers and `AGENTS.md` from dotfiles. Add `brain-premises` and `chrome-devtools` there from `mcp/snippets/`, and paste `templates/agent-instructions.md` into that `AGENTS.md`. The install tells you when one of them is missing or out of date. The skills still load, because OpenCode reads `~/.agents/skills`.
+
+agy (Antigravity CLI) gets one plugin, `~/.gemini/config/plugins/brain`. It holds `brain-premises` and `chrome-devtools` in `mcp_config.json`, the session hook in `hooks.json`, `templates/agent-instructions.md` as `rules/AGENTS.md`, and links to the brain skills. Run `agy plugin list` to see it. The install rebuilds the plugin on each run.
 
 To remove the setup, run `scripts/uninstall.sh`. It also takes `--dry-run`. It removes the trust that Codex keeps in `~/.codex/config.toml` for the checkout and for the session hook. It keeps the repo, the brain home, and the Chrome profile. It lists the `.brain-bak` copies of your config files. Add `--remove-backups` to remove them too.
 

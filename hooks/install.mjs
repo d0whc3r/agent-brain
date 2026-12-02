@@ -195,7 +195,8 @@ function writeCommandHook(home, entry, command) {
 // skip names the tools that get no hook, such as codex when Codex is not installed.
 export function applyHooks(home, dir = root, skip = new Set()) {
   for (const entry of loadCatalog(dir)) {
-    if (skip.has(entry.tool)) {
+    // The agy plugin carries its own hook, so setup-config.mjs agy-plugin writes it.
+    if (skip.has(entry.tool) || entry.tool === "agy") {
       continue;
     }
     if (entry.tool === "opencode") {
@@ -210,6 +211,9 @@ export function applyHooks(home, dir = root, skip = new Set()) {
 // removeHooks drops every catalog row. A missing file stays missing.
 export function removeHooks(home, dir = root) {
   for (const entry of loadCatalog(dir)) {
+    if (entry.tool === "agy") {
+      continue;
+    }
     if (entry.tool === "opencode") {
       unlinkPlugin(home, dir, entry);
     } else {

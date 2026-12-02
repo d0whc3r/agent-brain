@@ -2,13 +2,14 @@
 # Install or update the agent brain for the current user.
 # Safe to run again: each step changes only what differs from the last run.
 #
-# Usage: scripts/install.sh [--dry-run] [--home DIR] [--home-repo URL] [--no-git-guard] [--no-codex] [--no-lsp] [--help]
+# Usage: scripts/install.sh [--dry-run] [--home DIR] [--home-repo URL] [--no-git-guard] [--no-codex] [--no-agy] [--no-lsp] [--help]
 #
 #   --dry-run        print what would change, and change nothing outside this checkout
 #   --home DIR       keep the brain home in DIR, and link ~/.local/share/agent-brain/home to it
 #   --home-repo URL  clone the brain home from your git repo when the home is empty
 #   --no-git-guard   skip the rules that ask before git commit, push, and destructive git commands
 #   --no-codex       skip the Codex MCP servers, hook, and instructions
+#   --no-agy         skip the brain plugin for agy (Antigravity CLI)
 #   --no-lsp         skip the code intelligence plugin and its language servers
 #   --help           print this help
 #
@@ -20,7 +21,8 @@
 # installs typescript-language-server with npm and ty with uv when they are missing, registers the
 # MCP servers in Claude Code and Codex, denies the chrome-devtools server of the ecc plugin in
 # Claude Code, adds the session premises hook and the git confirmation rules, and adds the brain
-# instructions to ~/.codex/AGENTS.md. It sets up Codex only when ~/.codex exists. After a checkout
+# instructions to ~/.codex/AGENTS.md. It sets up Codex only when ~/.codex exists. It links the
+# brain plugin for agy into ~/.gemini/config/plugins only when ~/.gemini exists. After a checkout
 # move, it removes the links and the Codex project trust of the old place. A changed config file
 # keeps a .brain-bak copy. A part that a --no- option skips keeps what an earlier install added.
 # scripts/uninstall.sh removes all of it, except the brain home and the language servers that npm
@@ -38,6 +40,7 @@ home_dir=''
 home_repo=''
 no_git_guard=0
 no_codex=0
+no_agy=0
 no_lsp=0
 args=()
 while [ "$#" -gt 0 ]; do
@@ -64,6 +67,7 @@ while [ "$#" -gt 0 ]; do
     --home-repo=*) home_repo="${1#--home-repo=}" ;;
     --no-git-guard) no_git_guard=1 ;;
     --no-codex) no_codex=1 ;;
+    --no-agy) no_agy=1 ;;
     --no-lsp) no_lsp=1 ;;
     *) args+=("$1") ;;
   esac
@@ -420,6 +424,19 @@ else
   skip "skipped ($codex_why)"
 fi
 
+# agy loads each folder in ~/.gemini/config/plugins as a plugin, enabled by default.
+step "Add the brain plugin to agy"
+if [ "$no_agy" -eq 1 ]; then
+  skip "skipped (--no-agy)"
+elif [ ! -d "$HOME/.gemini" ]; then
+  skip "skipped (agy is not installed)"
+else
+  if [ "$dry_run" -eq 0 ]; then
+    node scripts/setup-config.mjs agy-plugin >/dev/null
+  fi
+  link_one plugin "$root/.agents/linked/agy-plugin/brain" "$HOME/.gemini/config/plugins/brain"
+fi
+
 step "Write the install receipt"
 if [ "$dry_run" -eq 1 ]; then
   skip "skipped in a dry run"
@@ -483,7 +500,7 @@ if [ "$home_new" -eq 1 ]; then
   next+=("Add scopes for your repos to $(short "$home")/brain.config.json, and commit the home to a private git repo.")
 fi
 if [ -n "$summary" ]; then
-  next+=("Start a new Claude Code, Codex, or OpenCode session to load the changes.")
+  next+=("Start a new Claude Code, Codex, OpenCode, or agy session to load the changes.")
 fi
 if [ "$codex_hook" -eq 1 ]; then
   next+=("In Codex, trust the new hook once in /hooks.")

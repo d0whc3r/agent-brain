@@ -21,6 +21,7 @@ import {
   writeEntryStatus,
 } from "../hooks/install.mjs";
 import { chromeDeny, guardEntry, recordGuards, setChromeDeny } from "../lib/permissions.mjs";
+import { writeAgyPlugin } from "./agy-plugin.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const servers = ["brain-premises", "chrome-devtools"];
@@ -327,6 +328,11 @@ const commands = {
   "chrome-deny-add": (_arg, vars) => editSettings(vars.home, true, chromeDenyEntry(true)),
   "chrome-deny-remove": (_arg, vars) => editSettings(vars.home, false, chromeDenyEntry(false)),
   "opencode-agents": () => writeOpencodeAgents(),
+  "agy-plugin": (_arg, vars) =>
+    writeAgyPlugin(
+      vars.root,
+      servers.map((name) => [name, render(name, vars)]),
+    ),
   "instructions-add": (arg) =>
     editInstructions(arg, readFileSync(join(root, "templates", "agent-instructions.md"), "utf8")),
   "instructions-remove": (arg) => editInstructions(arg, ""),
@@ -340,7 +346,7 @@ function main(args) {
   const [cmd, arg] = args;
   if (!Object.hasOwn(commands, cmd)) {
     process.stderr.write(
-      "usage: setup-config.mjs changelog OLD_VERSION | claude-json NAME | claude-mcp-state NAME | hooks-apply | hooks-remove | guard-add | guard-remove | chrome-deny-add | chrome-deny-remove | codex-add | codex-remove | codex-trust-clean [OLD_ROOT] | codex-trust-remove [OLD_ROOT] | opencode-agents | instructions-add FILE | instructions-remove FILE\n",
+      "usage: setup-config.mjs changelog OLD_VERSION | claude-json NAME | claude-mcp-state NAME | hooks-apply | hooks-remove | guard-add | guard-remove | chrome-deny-add | chrome-deny-remove | codex-add | codex-remove | codex-trust-clean [OLD_ROOT] | codex-trust-remove [OLD_ROOT] | opencode-agents | agy-plugin | instructions-add FILE | instructions-remove FILE\n",
     );
     return 1;
   }
@@ -350,7 +356,7 @@ function main(args) {
 // A failure prints its message without a stack, because install.sh shows it to the user.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    process.exit(main(process.argv.slice(2)));
+    process.exit(await main(process.argv.slice(2)));
   } catch (err) {
     process.stderr.write(`${err.message}\n`);
     process.exit(1);

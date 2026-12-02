@@ -11,6 +11,7 @@ import { promisify } from "node:util";
 import { syncHome } from "../lib/home.mjs";
 import { brainRoot } from "../lib/premise.mjs";
 import {
+  agyOutput,
   browserContext,
   formatBrowser,
   formatContext,
@@ -194,4 +195,20 @@ test("TestContextSaysBrainIsBehind", async (t) => {
   const out = await premiseContext(repo);
 
   assert.match(out, /^The brain checkout is 1 commits behind origin\. Tell the user to run brain update --apply\.$/mu);
+});
+
+test("TestHookFormatAgyReadsWorkspacePaths (--format agy)", async (t) => {
+  const { home, repo } = await hookHome(t);
+  const out = execFileSync(process.execPath, [script, "--format", "agy"], {
+    input: JSON.stringify({ workspacePaths: [repo] }),
+    env: { ...process.env, BRAIN_HOME: home },
+    encoding: "utf8",
+  });
+
+  const reply = JSON.parse(out);
+  assert.match(reply.injectSteps[0].systemMessage.systemMessage, /^Brain: repo /u);
+});
+
+test("TestAgyOutputIsEmptyWithoutContext (agy)", () => {
+  assert.equal(agyOutput(""), "");
 });

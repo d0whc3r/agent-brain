@@ -1,6 +1,6 @@
 # Agent brain
 
-A personal store of review rules and workflows for Claude Code, Codex, and OpenCode. Scopes keep work and personal practices apart. The repo holds the code, and your rules live in your own brain home, so an update never touches them.
+A personal store of review rules and workflows for Claude Code, Codex, OpenCode, and agy (Antigravity CLI). Scopes keep work and personal practices apart. The repo holds the code, and your rules live in your own brain home, so an update never touches them.
 
 Premises are rules. Skills are workflows. Engram is the session log.
 
@@ -19,7 +19,7 @@ Contents:
 - Node 24 or later.
 - pnpm. The install script adds it with npm when it is missing.
 - git, with read access to the `d0whc3r/agent-brain` repo.
-- Claude Code, Codex, or OpenCode.
+- Claude Code, Codex, OpenCode, or agy.
 - Optional, for the `brain-lsp` language servers: `gopls` for Go, `buf` for protobuf, and `uv`, which the install uses to add `ty` for Python.
 
 ## Install
@@ -38,11 +38,12 @@ To use another directory, clone into it, and use that path in the commands on th
 
 After the install:
 
-1. Start a new Claude Code, Codex, or OpenCode session. An open session does not see the new skills.
+1. Start a new Claude Code, Codex, OpenCode, or agy session. An open session does not see the new skills.
 2. Review the starter premises with `brain premise list --status candidate`, and promote the ones you want with `brain premise promote ID`.
 3. Add scopes for your repos to `brain.config.json` in your brain home.
 4. In Codex, trust the brain hook once in `/hooks`.
 5. OpenCode reads its MCP servers and `AGENTS.md` from your dotfiles. Add `brain-premises` and `chrome-devtools` from `mcp/snippets/`, and paste `templates/agent-instructions.md` into that `AGENTS.md`.
+6. agy gets the brain as a plugin in `~/.gemini/config/plugins/brain`: the MCP servers, the session hook, the brain instructions as a rule, and the skills. The install adds it only when `~/.gemini` exists. Add `--no-agy` to skip it.
 
 Run `brain installed` to list each installed item.
 

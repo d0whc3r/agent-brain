@@ -30,7 +30,7 @@ import { setBlock } from "./setup-config.mjs";
 const repo = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/u, "");
 // The copy skips what is large or generated. node_modules comes back as a link.
 const notCopied = new Set(["node_modules", ".git", ".agents/linked", "memory/sessions"]);
-const installSteps = 16;
+const installSteps = 17;
 const uninstallSteps = 9;
 const servers = ["brain-premises", "chrome-devtools"];
 
@@ -234,9 +234,9 @@ test("TestInstallSetsUpEveryTool", async (t) => {
       "u",
     ),
   );
-  assert.match(stdout, /^\[1\/16\] Check tools: node v\d+/mu);
+  assert.match(stdout, /^\[1\/17\] Check tools: node v\d+/mu);
   assert.match(stdout, /^ {2}1\. Review the starter premises with brain premise list --status candidate/mu);
-  assert.match(stdout, /^ {2}3\. Start a new Claude Code, Codex, or OpenCode session/mu);
+  assert.match(stdout, /^ {2}3\. Start a new Claude Code, Codex, OpenCode, or agy session/mu);
   assert.match(stdout, /^ {2}4\. In Codex, trust the new hook once in \/hooks\.$/mu);
   assert.doesNotMatch(stdout, /OpenCode config|opencode\/AGENTS\.md/u, "no OpenCode step without OpenCode");
   assert.equal(lines(out, /is not in PATH/u).length, 2, "the summary repeats the PATH warning");
@@ -490,7 +490,7 @@ test("TestInstallStopsWithoutNode", async (t) => {
 
   assert.equal(code, 1);
   assert.match(stderr, /✗ node not found. Install node 24 or later.\n/u);
-  assert.match(stderr, /✗ Step 1\/16 failed: Check tools\n/u);
+  assert.match(stderr, /✗ Step 1\/17 failed: Check tools\n/u);
   assert.match(stderr, new RegExp(`run ${join(box.root, "scripts", "install.sh")} again`, "u"));
   assert.deepEqual(await readdir(box.home), [".codex"]);
   assert.equal(await readText(box.log), "");
@@ -513,9 +513,9 @@ test("TestInstallNamesTheFailedStep", async (t) => {
   const { code, stdout, stderr } = run(box, "install.sh", { env: { STUB_FAIL: "claude add-json" } });
 
   assert.equal(code, 1);
-  assert.match(stderr, /✗ Step 9\/16 failed: Register MCP servers in Claude Code\n/u);
+  assert.match(stderr, /✗ Step 9\/17 failed: Register MCP servers in Claude Code\n/u);
   assert.match(stderr, /Each step is safe to run again/u);
-  assert.doesNotMatch(stdout, /\[10\/16\]/u);
+  assert.doesNotMatch(stdout, /\[10\/17\]/u);
   assert.ok(!(await exists(paths(box).receipt)));
 });
 
@@ -530,7 +530,7 @@ test("TestInstallNamesBrokenSettings", async (t) => {
   assert.equal(code, 1);
   assert.match(stderr, new RegExp(`${p.settings} is not valid JSON`, "u"));
   assert.doesNotMatch(stderr, /^\s+at /mu, "no stack trace");
-  assert.match(stderr, /✗ Step 9\/16 failed: Register MCP servers in Claude Code\n/u);
+  assert.match(stderr, /✗ Step 9\/17 failed: Register MCP servers in Claude Code\n/u);
   assert.equal(await readFile(p.settings, "utf8"), "{");
 });
 
@@ -544,7 +544,7 @@ test("TestInstallStopsOnMissingSkill", async (t) => {
 
   assert.equal(code, 1);
   assert.match(stderr, new RegExp(`✗ missing third-party skills: ${name}. Run: pnpm skills:update\n`, "u"));
-  assert.match(stderr, /✗ Step 16\/16 failed: Verify\n/u);
+  assert.match(stderr, /✗ Step 17\/17 failed: Verify\n/u);
 });
 
 test("TestInstallStopsWithoutLinkTargets", async (t) => {
@@ -555,7 +555,7 @@ test("TestInstallStopsWithoutLinkTargets", async (t) => {
 
   assert.equal(code, 1);
   assert.match(stderr, /✗ missing mcp\/link-targets.txt. It lists the skill folders/u);
-  assert.match(stderr, /✗ Step 6\/16 failed: Link brain and third-party skills\n/u);
+  assert.match(stderr, /✗ Step 6\/17 failed: Link brain and third-party skills\n/u);
   assert.deepEqual(await readdir(join(box.home, ".claude", "skills")), ["brain-lsp"], "only the step before links");
 
   const removed = run(box, "uninstall.sh");
@@ -777,7 +777,7 @@ test("TestInstallDryRunChangesNothing", async (t) => {
   assert.match(stdout, /^Dry run: nothing changes\.$/mu);
   assert.match(stdout, /~ would add ~\/.local\/bin\/brain\n/u);
   assert.match(stdout, /~ would add MCP server brain-premises to Claude Code\n/u);
-  assert.match(stdout, /\[15\/16\] Write the install receipt: skipped in a dry run\n/u);
+  assert.match(stdout, /\[16\/17\] Write the install receipt: skipped in a dry run\n/u);
   assert.match(
     stdout,
     /\nDry run: would add agents \d+, bin 1, deny 1, guard 1, home 1, hook 2, instructions 1, mcp 4, profile 1, skills \d+\n/u,
@@ -840,7 +840,7 @@ test("TestScriptsPrintHelp", async (t) => {
     const options =
       script === "uninstall.sh"
         ? "[--dry-run] [--remove-backups] [--help]"
-        : "[--dry-run] [--home DIR] [--home-repo URL] [--no-git-guard] [--no-codex] [--no-lsp] [--help]";
+        : "[--dry-run] [--home DIR] [--home-repo URL] [--no-git-guard] [--no-codex] [--no-agy] [--no-lsp] [--help]";
     assert.ok(help.stdout.includes(`\nUsage: scripts/${script} ${options}\n`), help.stdout);
     assert.match(help.stdout, /^ {2}BRAIN_BIN_DIR /mu);
     const bad = run(box, script, { flags: ["--nope"] });
@@ -1154,4 +1154,39 @@ test("TestInstallStopsOnHomeWithAnotherOrigin", async (t) => {
 
   assert.equal(code, 1);
   assert.match(stderr, /its origin is not set, not .*home-repo\.git\. Move the folder, or run without --home-repo\./u);
+});
+
+test("TestInstallLinksTheagyPluginAndUninstallRemovesIt", async (t) => {
+  const box = await sandbox(t);
+  await mkdir(join(box.home, ".gemini"));
+  const link = join(box.home, ".gemini", "config", "plugins", "brain");
+
+  const { stdout } = installOk(box);
+
+  const plugin = join(box.root, ".agents", "linked", "agy-plugin", "brain");
+  assert.equal(await readlink(link), plugin);
+  assert.match(stdout, /✓ added ~\/.gemini\/config\/plugins\/brain\n/u);
+  const hooks = JSON.parse(await readFile(join(plugin, "hooks.json"), "utf8"));
+  assert.match(hooks.brain.SessionStart[0].command, /session-premises\.mjs" --format agy/u);
+  const mcp = JSON.parse(await readFile(join(plugin, "mcp_config.json"), "utf8"));
+  assert.deepEqual(Object.keys(mcp.mcpServers), ["brain-premises", "chrome-devtools"]);
+  assert.ok((await readdir(join(plugin, "skills"))).includes("brain-dod"));
+  assert.match(
+    await readFile(join(box.home, ".local", "share", "agent-brain", "installed.txt"), "utf8"),
+    /plugin\tagy\t/u,
+  );
+
+  const removed = run(box, "uninstall.sh");
+  assert.equal(removed.code, 0, removed.out);
+  assert.equal(existsSync(link), false);
+});
+
+test("TestInstallSkipsagyWhenMissingOrNoAgy", async (t) => {
+  const box = await sandbox(t);
+  const link = join(box.home, ".gemini", "config", "plugins", "brain");
+
+  assert.match(installOk(box).stdout, /Add the brain plugin to agy: skipped \(agy is not installed\)/u);
+  await mkdir(join(box.home, ".gemini"));
+  assert.match(installOk(box, { flags: ["--no-agy"] }).stdout, /Add the brain plugin to agy: skipped \(--no-agy\)/u);
+  assert.equal(existsSync(link), false);
 });

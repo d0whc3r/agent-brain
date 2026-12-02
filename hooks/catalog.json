@@ -15,6 +15,13 @@
   },
   {
     "id": "session-premises",
+    "tool": "agy",
+    "event": "SessionStart",
+    "command": "node \"${BRAIN_ROOT}/bin/session-premises.mjs\" --format agy 2>/dev/null || true",
+    "timeout": 10
+  },
+  {
+    "id": "session-premises",
     "tool": "opencode",
     "plugin": "hooks/opencode/session-premises.js",
     "linkName": "brain-session-premises.js"

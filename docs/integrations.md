@@ -1,6 +1,6 @@
 # Tool integrations
 
-This page explains how the brain connects to Claude Code, Codex, OpenCode, Chrome, Obsidian, and a local Ollama model. The installer writes the configuration, and `brain mcp check` confirms that the running `brain-premises` server matches this checkout.
+This page explains how the brain connects to Claude Code, Codex, OpenCode, agy, Chrome, Obsidian, and a local Ollama model. The installer writes the configuration, and `brain mcp check` confirms that the running `brain-premises` server matches this checkout.
 
 Run [the installation steps](getting-started.md#2-install-once) to set up or update the brain. The [catalog](catalog.md#mcp-servers) lists each MCP server and its purpose.
 
@@ -21,7 +21,9 @@ The installer creates missing Claude Code and Codex configuration files. Before 
 
 OpenCode reads its MCP configuration from dotfiles. Add `brain-premises` and `chrome-devtools` there from the snippet files.
 
-The installer registers the session premises hook for Claude Code, Codex, and OpenCode from [hooks/catalog.json](../hooks/catalog.json). `brain.config.json` in the brain home defines the scopes. The [catalog](catalog.md#hooks-and-settings) describes the hook and the Git confirmation rules. Codex does not run a new hook until you trust it in `/hooks`.
+agy reads its MCP servers from the brain plugin. `node scripts/setup-config.mjs agy-plugin` writes the plugin to `.agents/linked/agy-plugin/brain` with the same snippets, and the install links `~/.gemini/config/plugins/brain` to it. `agy plugin validate .agents/linked/agy-plugin/brain` checks it the way agy loads it.
+
+The installer registers the session premises hook for Claude Code, Codex, OpenCode, and agy from [hooks/catalog.json](../hooks/catalog.json). `brain.config.json` in the brain home defines the scopes. The [catalog](catalog.md#hooks-and-settings) describes the hook and the Git confirmation rules. Codex does not run a new hook until you trust it in `/hooks`.
 
 ## Code intelligence
 

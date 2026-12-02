@@ -131,6 +131,10 @@ done
 if [ "$(readlink "$bin_dir/brain" 2>/dev/null || true)" = "$root/bin/brain.mjs" ] || dead_brain_link "$bin_dir/brain"; then
   remove_link bin "$bin_dir/brain"
 fi
+agy_plugin="$HOME/.gemini/config/plugins/brain"
+if [ "$(readlink "$agy_plugin" 2>/dev/null || true)" = "$root/.agents/linked/agy-plugin/brain" ] || dead_brain_link "$agy_plugin"; then
+  remove_link plugin "$agy_plugin"
+fi
 report_links
 
 step "Remove MCP servers from Claude Code"

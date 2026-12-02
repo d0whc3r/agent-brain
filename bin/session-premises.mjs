@@ -115,13 +115,30 @@ export function pullHome(home) {
   return child;
 }
 
+// agyOutput wraps the context in the SessionStart reply that agy reads: agy adds only a
+// systemMessage step to the session, not plain stdout.
+export function agyOutput(text) {
+  if (!text) {
+    return "";
+  }
+  return JSON.stringify({ injectSteps: [{ systemMessage: { systemMessage: text } }] });
+}
+
+async function hookText(input) {
+  // agy runs the hook in the plugin folder and names the workspace in workspacePaths.
+  const cwd = input.cwd ?? input.workspacePaths?.[0] ?? process.cwd();
+  try {
+    return await premiseContext(cwd);
+  } catch (err) {
+    return line(`The brain cannot load premises: ${err.message}. Tell the user.`);
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const input = JSON.parse(readFileSync(0, "utf8") || "{}");
   pullHome(brainHome());
   // The hook hides stderr and the exit code, so stdout is the only way to reach the user.
-  try {
-    process.stdout.write(await premiseContext(input.cwd ?? process.cwd()));
-  } catch (err) {
-    process.stdout.write(line(`The brain cannot load premises: ${err.message}. Tell the user.`));
-  }
+  const text = await hookText(input);
+  const agy = process.argv.slice(2).join(" ") === "--format agy";
+  process.stdout.write(agy ? agyOutput(text) : text);
 }
