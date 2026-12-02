@@ -158,15 +158,15 @@ A flow is a file in `flows/` of the brain, or in `flows/` of the brain home for 
 
 ### Signals
 
-| Signal   | Values                                                             |
-| -------- | ------------------------------------------------------------------ |
-| `scopes` | Scope names, or `*`                                                |
-| `repos`  | Origin repo names, or `*`                                          |
-| `kinds`  | `go`, `python`, `proto`, `ui`, `migration`, `docs`, `test`, `deps` |
-| `branch` | `main` or `feature`                                                |
-| `dirty`  | `true` or `false`                                                  |
-| `pr`     | `none`, `draft`, `open`, `changes_requested`, `approved`           |
-| `behind` | `true` or `false`                                                  |
+| Signal   | Values                                                              |
+| -------- | ------------------------------------------------------------------- |
+| `scopes` | Scope names, or `*`                                                 |
+| `repos`  | Origin repo names, or `*`                                           |
+| `kinds`  | `go`, `python`, `proto`, `ui`, `migration`, `docs`, `test`, `deps`  |
+| `branch` | `main` or `feature`                                                 |
+| `dirty`  | `true` or `false`                                                   |
+| `pr`     | `none`, `draft`, `open`, `changes_requested`, `approved`, `unknown` |
+| `behind` | `true` or `false`                                                   |
 
 ### Change a flow
 
@@ -266,7 +266,7 @@ Updates and deletes keep the Markdown body and additional Obsidian metadata. If 
 | `scripts/install.sh` | Install or update the whole setup |
 | `scripts/uninstall.sh` | Remove the setup. Keeps the repo, the brain home, and the Chrome profile. |
 
-Both scripts take `--dry-run`, which prints the changes and writes nothing, and `--help`. `scripts/uninstall.sh --remove-backups` also removes the `.brain-bak` copies of the config files. The install also takes `--home-repo URL`, `--home DIR`, `--no-git-guard`, `--no-codex`, and `--no-lsp`. [Getting started](getting-started.md#2-install-once) describes each one, and [Brain home](home.md) describes the setup and the sync of the home.
+Both scripts take `--dry-run`, which prints the changes and writes nothing, and `--help`. `scripts/uninstall.sh --remove-backups` also removes the `.brain-bak` copies of the config files. [Getting started](getting-started.md#2-install-once) lists the install options, and [Brain home](home.md) describes the setup and the sync of the home.
 
 ## MCP servers
 
@@ -275,7 +275,7 @@ Both scripts take `--dry-run`, which prints the changes and writes nothing, and 
 | `brain-premises` | `premise_list`, `premise_get`, `premise_search`, `premise_add`, `premise_update`, `premise_seen`, `premise_delete` | The same premise store and scope validation as the CLI. `premise_get` also returns the `body`: the reason and the exceptions. `premise_add` returns `repeat_of` for a possible repeat, or `repeat_error` when the local model fails. `premise_update` changes only the fields you pass. `premise_seen` records one repeat. |
 | `chrome-devtools` | Browser control, screenshots, console, network | UI checks with the review Chrome profile, which keeps test logins. Use this user server, not `plugin:ecc:chrome-devtools`. |
 | Engram | `mem_save`, `mem_search`, and more | The session log. `brain-harvest` reads it. The markdown notes stay the source for rules. |
-| Atlassian | Jira and Confluence | The `start-ticket` flow reads the issue. |
+| Atlassian | Jira and Confluence | No flow uses it now. |
 
 The install registers `brain-premises` and `chrome-devtools` in Claude Code and Codex from `mcp/snippets/`. OpenCode reads them from dotfiles. The install does not register the optional Obsidian MCP. [Its setup notes](../mcp/snippets/obsidian.md) describe the manual setup.
 

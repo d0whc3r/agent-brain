@@ -14,7 +14,7 @@ model: opus
 3. Run the `brain-reviewer` agent once per worktree, in parallel when the tool allows it. Pass the model of this flow. Give it the context only, not this session history.
 4. Show the findings with their severity, the smells, the Definition of Done result, the verdict, and the premises applied, one section per worktree.
 5. Change no code unless the user asks. When the user names findings to fix, apply only those. For a smell or a structural blocker, follow `brain-tp-code-simplification`: one simplification at a time, the tests after each one, and a revert when a test fails. Keep a refactor in its own commit, apart from the feature change. Run the checks of the repo at the end.
-6. For each finding the user rejects, run `/brain-learn`, and add the premise id to `rejected` in the session note.
-7. For each finding the user accepts that names a defect class, and not a one-off slip, find a premise or a candidate that states it with `brain premise search`. Record the repeat with `brain premise seen <id> --repo <repo> --origin defect`. When none exists, add a candidate with `--status candidate` first. Store nothing for a one-off finding.
+6. For each finding the user rejects, load `brain-learn`, and add the premise id to `rejected` in the session note.
+7. For each finding the user accepts that names a defect class, follow step 7 of the `review-branch` flow.
 
 Done when a session note per worktree exists in `memory/sessions/` of the brain home, each finding has an answer from the user, and the review shows the result of `brain dod lint --done`. Next flow: `prepare-pr`.

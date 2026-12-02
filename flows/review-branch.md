@@ -1,7 +1,8 @@
 ---
 name: review-branch
 description: Review the branch or PR of another author with one agent per lens, then verify the findings.
-skills: [brain-tp-differential-review, brain-tp-doubt-driven-development]
+skills:
+  [brain-tp-differential-review, brain-tp-doubt-driven-development, brain-tp-requesting-code-review]
 agents: [brain-reviewer]
 mcp: [brain-premises]
 model: opus

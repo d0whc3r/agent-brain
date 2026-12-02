@@ -1,6 +1,6 @@
 ---
 name: brain-accept-skill
-description: "Move one accepted draft skill from skills/drafts to skills/active in the brain home, commit that move, and refresh the skill links. Use only when the user runs /brain-accept-skill NAME or names the draft to accept."
+description: "Move one accepted draft skill from skills/drafts to skills/active in the brain home, commit that move, and refresh the skill links. Use only when the user runs /brain-accept-skill NAME, names the draft to accept, or says a draft is good or should become active."
 metadata:
   opencode/slash: "true"
 ---

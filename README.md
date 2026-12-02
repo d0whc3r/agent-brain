@@ -17,6 +17,7 @@ Contents:
 ## Requirements
 
 - Node 24 or later.
+- pnpm. The install script adds it with npm when it is missing.
 - git, with read access to the `d0whc3r/agent-brain` repo.
 - Claude Code, Codex, or OpenCode.
 - Optional, for the `brain-lsp` language servers: `gopls` for Go, `buf` for protobuf, and `uv`, which the install uses to add `ty` for Python.
@@ -33,14 +34,7 @@ scripts/install.sh
 
 To use another directory, clone into it, and use that path in the commands on this page.
 
-| Option | Use it to |
-| --- | --- |
-| `--home-repo URL` | Clone your brain home from your private git repo. An empty repo gets the starter home |
-| `--home DIR` | Keep your brain home in `DIR`, such as a clone of your private home repo |
-| `--no-git-guard` | Skip the rules that make Claude Code ask before `git commit`, `git push`, and destructive git commands |
-| `--no-codex` | Skip Codex. The install also skips it when `~/.codex` does not exist |
-| `--no-lsp` | Skip the `brain-lsp` plugin and its language servers |
-| `--dry-run` | Print what would change, and change nothing |
+[Getting started](docs/getting-started.md#2-install-once) lists the install options.
 
 After the install:
 

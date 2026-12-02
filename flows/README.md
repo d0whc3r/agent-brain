@@ -13,7 +13,7 @@ A flow is a task you do often, with the steps that finish it well. `brain next` 
 | `kinds` | Changed file kinds: `go`, `python`, `proto`, `ui`, `migration`, `docs`, `test`, `deps` (a dependency manifest or a lockfile). One match is enough. |
 | `branch` | `main` or `feature`. |
 | `dirty` | `true` or `false`: uncommitted changes. |
-| `pr` | PR state of the branch: `none`, `draft`, `open`, `changes_requested`, `approved`. |
+| `pr` | PR state of the branch: `none`, `draft`, `open`, `changes_requested`, `approved`, `unknown`. |
 | `behind` | `true` when the branch is behind `origin/main`. |
 | `skills` | Skills the flow loads. |
 | `agents` | Subagents the flow runs. Ask for each one by name. |

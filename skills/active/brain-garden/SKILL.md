@@ -1,6 +1,6 @@
 ---
 name: brain-garden
-description: "Draft one new skill from three or more similar premises in the brain home, and write it only under skills/drafts of the home. Use when the user runs /brain-garden, asks to garden, or asks which premises can become a skill."
+description: "Draft one new skill from three or more similar premises in the brain home, and write it only under skills/drafts of the home. Use when the user runs /brain-garden, asks to garden, asks which premises can become a skill, or asks to make a skill from repeated rules or premises."
 metadata:
   opencode/slash: "true"
 ---

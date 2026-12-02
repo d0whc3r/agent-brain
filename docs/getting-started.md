@@ -19,7 +19,7 @@ Contents:
 | Requirement | Why | Detail |
 | --- | --- | --- |
 | Node 24 or later | Runs `brain` | `node --version` |
-| pnpm | Installs the one dependency | The install script adds pnpm with `npm install -g pnpm` when it is missing |
+| pnpm | Installs the dependencies | The install script adds pnpm with `npm install -g pnpm` when it is missing |
 | Claude Code, OpenCode, or Codex | The chat | Open a new session after install |
 | `~/.local/bin` on `PATH` | The agent finds `brain` | The install script prints the export line when it is missing |
 | A git repo | The code you talk about | `brain.config.json` maps it to a scope |
@@ -131,7 +131,6 @@ Full phrases and the commands the agent must run are in [use-cases.md](use-cases
 - Name the repo only when the chat is not already inside it.
 - A missing premise is a missing rule. The agent must not invent one.
 - A copy directory gets the premises of the repo it was cloned from. The agent does not take code patterns from a copy.
-- Run `scripts/install.sh` again after the agent accepts a skill. That refreshes the links.
 
 ## 7. When you want the file, not the chat
 

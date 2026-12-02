@@ -1,5 +1,7 @@
 # Contributing
 
+Run the checks before a commit, and pick the commit type that sets the release version.
+
 ## Checks
 
 Before a commit, run:

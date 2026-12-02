@@ -7,8 +7,6 @@ repos:
   - "*"
 status: candidate
 source: ""
-seen:
-  - 2026-10-23 agent-brain correction
 ---
 
 Why: Both are hard to undo and affect other people.

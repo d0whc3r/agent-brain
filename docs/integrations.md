@@ -93,7 +93,7 @@ brain premise search commit --repo agent-brain --scope personal --status active
 
 The equivalent MCP call is `premise_search` with `query`, `repo`, `scope`, and optional `status`. Omitting `status` searches active and candidate premises. Search matches a case-insensitive substring in the text or ID; it does not translate or perform semantic search. Load the complete applicable rules with `premise_list` before work or review, regardless of search results.
 
-The general Obsidian MCP is optional for live vault metadata and UI commands. Follow [its setup notes](../mcp/snippets/obsidian.md) only when those capabilities are needed. [The memory tools assessment](../communications/2026-10-24-memory-tools-assessment.md) compares local retrieval alternatives and the conditions for adding an index.
+The general Obsidian MCP is optional for live vault metadata and UI commands. Follow [its setup notes](../mcp/snippets/obsidian.md) only when those capabilities are needed.
 
 ## Check MCP drift
 
