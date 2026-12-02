@@ -65,7 +65,7 @@ test("TestMarkerTimeFallsBackOnlyWhenMissing", async (t) => {
 test("TestLoadPremiseTextReportsStderr", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "brain-hook-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  // A folder as brain.config.json of the home makes the script fail after it finds the git repo.
+  // A folder as brain.config.json of the home: the script reports it on stdout, so the session sees it.
   await mkdir(join(dir, "brain.config.json"));
   const previous = process.env.BRAIN_HOME;
   process.env.BRAIN_HOME = dir;
@@ -77,7 +77,7 @@ test("TestLoadPremiseTextReportsStderr", async (t) => {
     process.env.BRAIN_HOME = previous;
   });
   const repo = join(import.meta.dirname, "..", "..");
-  await assert.rejects(loadPremiseText(repo), /session-premises exited 1: [\s\S]*EISDIR/u);
+  assert.match(await loadPremiseText(repo), /The brain cannot load premises: .*EISDIR/u);
 });
 
 test("TestLoadPremiseTextCachesAFailure", async () => {

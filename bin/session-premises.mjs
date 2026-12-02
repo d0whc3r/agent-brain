@@ -14,6 +14,15 @@ import { loadFlows, matchFlows, repoContext } from "../lib/flows.mjs";
 import { brainHome, brainRoot, open, selectPremises } from "../lib/premise.mjs";
 import { loadConfig } from "../lib/scope.mjs";
 
+// A repo name, a flow name, a file name, or a config value can hold a control character or a
+// line separator, which would start a fake line in the context.
+const unsafeChars = /[\p{Cc}\u2028\u2029]/gu;
+
+// line returns text as one context line, with each control character and line separator cut.
+function line(text) {
+  return `${text.replaceAll(unsafeChars, " ")}\n`;
+}
+
 export function formatContext(ctx, premises, flows) {
   const where = ctx.scope ? `scope ${ctx.scope}` : "no scope, so only global premises apply";
   const out = [`Brain: repo ${ctx.repo}, ${where}.`];
@@ -29,7 +38,7 @@ export function formatContext(ctx, premises, flows) {
       `Flows that match this repo state: ${flows.map((f) => f.name).join(", ")}. The brain-next skill runs them.`,
     );
   }
-  return `${out.join("\n")}\n`;
+  return out.map((text) => line(text)).join("");
 }
 
 // formatProblems names each premise file that the store skips. The agent reads only stdout,
@@ -39,7 +48,9 @@ export function formatProblems(problems) {
     return "";
   }
   const files = problems.map((p) => `${p.file} (${p.reason})`).join("; ");
-  return `Premise files not applied because they are invalid: ${files}. Tell the user; brain premise check lists them.\n`;
+  return line(
+    `Premise files not applied because they are invalid: ${files}. Tell the user; brain premise check lists them.`,
+  );
 }
 
 // formatBrowser names the browser server and, when dir is set, the screenshot folder of the scope.
@@ -48,9 +59,11 @@ export function formatProblems(problems) {
 export function formatBrowser(dir) {
   const server = "For a browser check, use the MCP server chrome-devtools, not plugin:ecc:chrome-devtools.";
   if (!dir) {
-    return `${server}\n`;
+    return line(server);
   }
-  return `${server} Save each screenshot with take_screenshot and an absolute filePath in ${dir}/, such as ${dir}/<slug>.png.\n`;
+  return line(
+    `${server} Save each screenshot with take_screenshot and an absolute filePath in ${dir}/, such as ${dir}/<slug>.png.`,
+  );
 }
 
 // browserContext reads the screenshot folder from the chrome-devtools config of the home. A
@@ -59,7 +72,7 @@ export function browserContext(home, scope) {
   try {
     return formatBrowser(screenshotDir(home, scope));
   } catch (err) {
-    return `The brain cannot read the chrome-devtools config: ${err.message}. Tell the user.\n`;
+    return line(`The brain cannot read the chrome-devtools config: ${err.message}. Tell the user.`);
   }
 }
 
@@ -92,5 +105,10 @@ export function pullHome(home) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const input = JSON.parse(readFileSync(0, "utf8") || "{}");
   pullHome(brainHome());
-  process.stdout.write(await premiseContext(input.cwd ?? process.cwd()));
+  // The hook hides stderr and the exit code, so stdout is the only way to reach the user.
+  try {
+    process.stdout.write(await premiseContext(input.cwd ?? process.cwd()));
+  } catch (err) {
+    process.stdout.write(line(`The brain cannot load premises: ${err.message}. Tell the user.`));
+  }
 }

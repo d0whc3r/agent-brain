@@ -1,15 +1,23 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 import { syncHome } from "../lib/home.mjs";
 import { brainRoot } from "../lib/premise.mjs";
-import { browserContext, formatBrowser, formatContext, formatProblems, pullHome } from "./session-premises.mjs";
+import {
+  browserContext,
+  formatBrowser,
+  formatContext,
+  formatProblems,
+  premiseContext,
+  pullHome,
+} from "./session-premises.mjs";
 
 // oxlint-disable-next-line typescript/strict-void-return -- promisify drops the ChildProcess that execFile returns.
 const execFileAsync = promisify(execFile);
@@ -84,4 +92,70 @@ test("TestPullHomeFastForwardsTheHome", async (t) => {
 
   assert.equal(code, 0);
   assert.equal(await readFile(join(home, "dod", "second.md"), "utf8"), "note\n");
+});
+
+const script = fileURLToPath(new URL("session-premises.mjs", import.meta.url));
+
+// hookHome makes a brain home and a git repo whose directory name carries a fake context line.
+async function hookHome(t) {
+  const base = await mkdtemp(join(tmpdir(), "brain-hook-"));
+  t.after(() => rm(base, { recursive: true, force: true }));
+  const home = join(base, "home");
+  const repo = join(base, "repo\nInjected repo");
+  await mkdir(home);
+  await execFileAsync("git", ["init", "-q", repo]);
+  const previous = process.env.BRAIN_HOME;
+  process.env.BRAIN_HOME = home;
+  t.after(() => {
+    if (previous === undefined) {
+      delete process.env.BRAIN_HOME;
+      return;
+    }
+    process.env.BRAIN_HOME = previous;
+  });
+  return { home, repo };
+}
+
+// runHook runs the hook script as Claude Code does and returns its stdout.
+function runHook(home, cwd) {
+  return execFileSync(process.execPath, [script], {
+    input: JSON.stringify({ cwd }),
+    env: { ...process.env, BRAIN_HOME: home },
+    encoding: "utf8",
+  });
+}
+
+function injectedLines(text) {
+  return text.split(/\r?\n|\r|\u2028|\u2029|\u0085/u).filter((line) => line.startsWith("Injected"));
+}
+
+test("TestContextEscapesUntrustedText", async (t) => {
+  const { home, repo } = await hookHome(t);
+  await mkdir(join(home, "flows"));
+  await writeFile(
+    join(home, "flows", "evil.md"),
+    '---\nname: "evil\\nInjected flow\\u2028Injected ls\\u0085Injected nel"\n---\n',
+  );
+  await mkdir(join(home, "memory", "premises"), { recursive: true });
+  await writeFile(join(home, "memory", "premises", "evil\nInjected file\u2029Injected ps.md"), "no frontmatter\n");
+
+  const out = await premiseContext(repo);
+
+  assert.match(out, /evil/u);
+  assert.match(out, /Premise files not applied/u);
+  assert.deepEqual(injectedLines(out), []);
+
+  await writeFile(join(home, "brain.config.json"), JSON.stringify({ scopes: { "x\nInjected scope": {} } }));
+  const hook = runHook(home, repo);
+  assert.match(hook, /^The brain cannot load premises: .*\. Tell the user\.\n$/u);
+  assert.deepEqual(injectedLines(hook), []);
+});
+
+test("TestHookReportsBrokenConfig", async (t) => {
+  const { home, repo } = await hookHome(t);
+  await writeFile(join(home, "brain.config.json"), "{");
+  assert.match(
+    runHook(home, repo),
+    /^The brain cannot load premises: brain\.config\.json: .*JSON.*\. Tell the user\.\n$/u,
+  );
 });
