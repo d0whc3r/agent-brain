@@ -17,9 +17,13 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Only the push step gets the token.
+          persist-credentials: false
 
       - name: Set up pnpm
         # A third-party action runs with write access, so pin it to a commit.
@@ -35,12 +39,19 @@ jobs:
       - name: Confirm every catalog skill is present
         run: node bin/brain.mjs skills check
 
+      - name: Download the reference files that the skills link
+        run: bash scripts/sync-references.sh
+
+      - name: Run the checks
+        # A pull request from GITHUB_TOKEN starts no CI run, so check the update here.
+        run: pnpm run check
+
       - name: Open a pull request when skills change
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git add -- .agents/skills skills-lock.json
+          git add -- .agents/skills .agents/references skills-lock.json
           if git diff --cached --quiet; then
             echo "No skill updates."
             exit 0
@@ -50,10 +61,12 @@ jobs:
           branch="bot/update-skills"
           git checkout -B "$branch"
           git commit -m "chore: update third-party skills"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            git push --force-with-lease origin "$branch"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # --force-with-lease compares the remote branch with refs/remotes/origin/$branch.
+          if git fetch --quiet "$remote" "+refs/heads/$branch:refs/remotes/origin/$branch"; then
+            git push --force-with-lease="refs/heads/$branch:$(git rev-parse "refs/remotes/origin/$branch")" "$remote" "HEAD:refs/heads/$branch"
           else
-            git push -u origin "$branch"
+            git push "$remote" "HEAD:refs/heads/$branch"
           fi
           if gh pr view "$branch" >/dev/null 2>&1; then
             echo "Pull request for $branch already exists."
