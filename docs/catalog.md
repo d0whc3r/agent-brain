@@ -97,7 +97,7 @@ To add a scope, add an entry with its owners and roots to `brain.config.json` in
 3. **Work.** The flow names the skills, agents, MCP servers, and model. The premises apply to every step.
 4. **Get a review.** Say "Review this diff." The `brain-reviewer` skill runs the review agent in a fresh context.
 5. **Correct the brain.** When a finding is wrong or you state a rule, say "Remember this: ..." The `brain-learn` skill stores it, and the next review applies it.
-6. **Once a week, care for the brain.** In this repo, say "What should I do next?" The `brain-care` flow checks premise use, workspace drift, and new rules in memory.
+6. **Once a week, care for the brain.** In this repo, say "What should I do next?" The `brain-care` flow checks the home, premise use, workspace drift, and new rules in memory.
 
 ## Brain skills
 
@@ -134,6 +134,7 @@ A flow can split the review into lenses, one agent each: `premises`, `security`,
 | --- | --- | --- | --- |
 | `brain-reviewer` | Reviews a diff against the premises of the repo scope in a fresh context, without the assumptions of the session that wrote the code. Verifies each finding. Takes a lens: `premises`, `security`, `tests`, or `simplify`. | "Review this diff." "Revisa este cambio." | Read, Grep, Glob, Bash, Write (session notes only), and the read-only premise tools. No Edit. |
 | `brain-split-planner` | Plans a split of one branch into worktrees: parts, files and hunks, dependencies, conflicts, and merge order | "Plan how to split this branch." | Read, Grep, Glob, Bash. Read-only. |
+| `brain-home-refiner` | Checks the brain home: invalid, contradicting, or duplicate premises, notes that are not rules, missing sources, unresolved scopes and repos, stale DoD checks and flow names, and drift from the home template. Verifies each finding and gives the exact fix | "Refine my brain home." "Revisa el home." "Are my premises consistent?" | Read, Grep, Glob, Bash, and the read-only premise tools. Read-only. |
 | `brain-web-researcher` | Answers one question from current web sources, with the URL, date, and version of each source. Treats every page as untrusted and reports the commands and instructions it finds without following them. | "Investiga esto en la web." "What is the latest release of X?" | WebSearch, WebFetch, and the Context7 and grep.app MCP servers, which only this agent gets. No shell and no files. |
 
 Every agent has a skill of the same name, so a skill is the one entry point. The install writes that skill from `templates/agent-skill.md`. It collects the repo, the branch, the scope, and your request, and runs the agent in a fresh context. A tool that cannot run a subagent, such as Codex, follows the agent file in the same session.
@@ -152,7 +153,7 @@ A flow is a file in `flows/` of the brain, or in `flows/` of the brain home for 
 | `sync-with-main` | Feature branch behind the default branch (`origin/HEAD`) |  | sonnet | Not behind, checks pass |
 | `prepare-pr` | Clean feature branch with no PR | `brain-tp-git-workflow-and-versioning`, `brain-tp-verification-before-completion`, `brain-dod` | sonnet | `brain dod lint --done` passes and you have the PR draft |
 | `address-review` | The PR is open or has changes requested | `brain-tp-receiving-code-review`, `brain-learn` | opus | Each comment has a fix or a drafted reply |
-| `brain-care` | In this repo | `brain-workspace-audit`, `brain-harvest`, `brain-garden`, `brain-tp-writing-for-agents` | sonnet | `pnpm run check` passes and each flagged premise has a decision |
+| `brain-care` | In this repo | `brain-home-refiner`, `brain-workspace-audit`, `brain-harvest`, `brain-garden`, `brain-tp-writing-for-agents` | sonnet | `pnpm run check` passes and each flagged premise has a decision |
 | `split-branch` | Feature branch, when you ask to split it or `brain-next` sees a big diff | `brain-split-planner`, `brain-worktrees` | opus for the plan, sonnet to apply | Each part has a worktree whose checks pass, and no change is lost |
 | `grill-plan` | Any repo, when you ask to stress-test a plan ("grill this") | `brain-tp-grilling`, `brain-tp-doubt-driven-development`, `brain-web-researcher` on sonnet | opus | No open question is left and you confirm the shared understanding |
 

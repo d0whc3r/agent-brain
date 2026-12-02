@@ -27,6 +27,7 @@ Contents:
 - [Write a new skill](#write-a-new-skill)
 - [Import rules from memory](#import-rules-from-memory)
 - [Check premise use](#check-premise-use)
+- [Refine the brain home](#refine-the-brain-home)
 - [Audit the workspace config](#audit-the-workspace-config)
 - [Check repo skills against the brain](#check-repo-skills-against-the-brain)
 - [Update third-party skills](#update-third-party-skills)
@@ -178,6 +179,12 @@ You load `brain-harvest`. You show a table of proposed premises with their sourc
 User: "Which rules never apply?" "Are any rules noisy?"
 
 You run `brain premise stats`. You show each `unused`, `stale`, `noisy`, and `idle` premise, and each `ready` and `expired` candidate. You ask whether to keep, change, promote, or drop each one.
+
+## Refine the brain home
+
+User: "Refine my brain home." "Revisa el home." "Are my premises consistent?" "Clean up my premises."
+
+You run the `brain-home-refiner` agent. It changes nothing. It returns verified findings, most severe first, each with the exact fix. You show them, and you run only the `brain` commands and edits that the user approves. You do not run `brain home sync` unless the user asks.
 
 ## Audit the workspace config
 
