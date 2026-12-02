@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy: agent-brain collects nothing</title>
+    <meta
+      name="description"
+      content="agent-brain has no telemetry. This page lists each network call the tool makes, and what this static site does not do."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="slab">
+      <div class="container">
+        <a class="wordmark" href="./" aria-label="agent-brain home">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="1" y="1" width="8" height="8" rx="1" fill="currentColor" />
+            <rect x="11" y="1" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="1" y="11" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="11" y="11" width="8" height="8" rx="1" fill="var(--color-accent-2)" />
+          </svg>
+          agent-brain
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li class="hide-s"><a href="./#how">How it works</a></li>
+            <li><a href="use-cases.html">Use cases</a></li>
+            <li><a href="flows.html">Flows</a></li>
+            <li class="hide-s"><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="page-head">
+        <div class="container">
+          <h1>Privacy</h1>
+          <p class="lead">agent-brain collects nothing. Your rules stay in files that you own.</p>
+        </div>
+      </div>
+      <div class="container read">
+        <nav class="toc" aria-label="On this page">
+          <p>On this page</p>
+          <ol>
+            <li><a href="#tool">The tool</a></li>
+            <li><a href="#network">Network calls</a></li>
+            <li><a href="#agents">Your agent</a></li>
+            <li><a href="#site">This site</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ol>
+        </nav>
+        <div class="prose">
+          <h2 id="tool">The tool</h2>
+          <p>
+            agent-brain has no telemetry, no account, and no server of its own. It sends no usage
+            data to anyone.
+          </p>
+          <p>
+            Your premises, notes, DoDs, flows, and skills live in your brain home, a folder on your
+            machine. You decide whether that folder is a git repo and where its remote is. The brain
+            repo holds only code.
+          </p>
+          <h2 id="network">Network calls</h2>
+          <p>The tool makes these calls, and only these:</p>
+          <ul>
+            <li>
+              git fetch, pull, and push to the remotes that you set for the brain repo and the brain
+              home. The session hook starts a fast-forward pull of the home in the background.
+            </li>
+            <li>
+              <code>gh pr view</code> to GitHub, when a command needs the state of a pull request.
+            </li>
+            <li>
+              Package downloads at install and update: pnpm and npm packages, the chrome-devtools
+              MCP server through npx, third-party skills, and the optional language servers.
+            </li>
+            <li>
+              An optional local Ollama model at <code>localhost:11434</code>, only when you turn it
+              on. That call stays on your machine.
+            </li>
+          </ul>
+          <h2 id="agents">Your agent</h2>
+          <p>
+            Claude Code, Codex, OpenCode, and agy send your chat, and the premises that the session
+            hook adds to it, to the model provider that you use. Their privacy terms apply to that
+            data. agent-brain does not change what they send.
+          </p>
+          <h2 id="site">This site</h2>
+          <p>
+            This site is static. It sets no cookies, has no analytics, and loads no third-party
+            scripts. The fonts are served from this site.
+          </p>
+          <p>
+            GitHub Pages hosts it. GitHub can log requests, such as IP addresses, as its own privacy
+            statement describes.
+          </p>
+          <h2 id="contact">Contact</h2>
+          <p>
+            Ask a question or report a problem in a
+            <a href="https://github.com/d0whc3r/agent-brain/issues">GitHub issue</a>.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="container">
+        <p class="statement">
+          Premises are rules. Skills are workflows. Engram is the session log.
+        </p>
+        <div class="links">
+          <ul>
+            <li><a href="use-cases.html">Use cases</a></li>
+            <li><a href="flows.html">Flows</a></li>
+            <li>
+              <a href="https://github.com/d0whc3r/agent-brain/tree/master/docs">Documentation</a>
+            </li>
+            <li><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+          <small>MIT licence.</small>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

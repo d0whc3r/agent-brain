@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Use cases: what to say to agent-brain</title>
+    <meta
+      name="description"
+      content="What you say in chat, and what the agent runs with agent-brain: reviews, rules, plans, branches, skills, and upkeep."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="slab">
+      <div class="container">
+        <a class="wordmark" href="./" aria-label="agent-brain home">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="1" y="1" width="8" height="8" rx="1" fill="currentColor" />
+            <rect x="11" y="1" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="1" y="11" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="11" y="11" width="8" height="8" rx="1" fill="var(--color-accent-2)" />
+          </svg>
+          agent-brain
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li class="hide-s"><a href="./#how">How it works</a></li>
+            <li><a href="use-cases.html" aria-current="page">Use cases</a></li>
+            <li><a href="flows.html">Flows</a></li>
+            <li class="hide-s"><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="page-head">
+        <div class="container">
+          <h1>What you say, what runs</h1>
+          <p class="lead">
+            Talk to the agent the way you talk to a teammate. It picks the skill, the agent, or the
+            command.
+          </p>
+        </div>
+      </div>
+      <div class="container read">
+        <nav class="toc" aria-label="On this page">
+          <p>On this page</p>
+          <ol>
+            <li><a href="#review">Review</a></li>
+            <li><a href="#rules">Rules</a></li>
+            <li><a href="#plan">Plan the work</a></li>
+            <li><a href="#branches">Branches and worktrees</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#upkeep">Upkeep</a></li>
+          </ol>
+        </nav>
+        <div>
+          <section class="group" id="review" aria-labelledby="review-title">
+            <h2 id="review-title">Review</h2>
+            <p class="lead">
+              Each review lists the premises for the repo first and quotes every one it applies.
+            </p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Review cases">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Case</th>
+                    <th scope="col">You say</th>
+                    <th scope="col">What happens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Review the current work</th>
+                    <td data-label="You say"><q>Review this diff. Do not edit files.</q></td>
+                    <td data-label="What happens">
+                      The brain-reviewer agent reads the diff with your premises. It edits nothing.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Review before the PR</th>
+                    <td data-label="You say"><q>Review the branch before I open the PR.</q></td>
+                    <td data-label="What happens">
+                      The self-review flow reviews the branch in a fresh context.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Review a teammate’s branch</th>
+                    <td data-label="You say"><q>Review PR 123.</q></td>
+                    <td data-label="What happens">
+                      The branch goes into a worktree. One reviewer runs per lens: premises,
+                      security, tests, simplify. You get draft comments. Nothing is posted.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Check a page in the browser</th>
+                    <td data-label="You say"><q>Check the page on localhost:3000.</q></td>
+                    <td data-label="What happens">
+                      The agent opens it with the chrome-devtools MCP server, saves a screenshot,
+                      and reads the console.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="rules" aria-labelledby="rules-title">
+            <h2 id="rules-title">Rules</h2>
+            <p class="lead">
+              An explicit ask becomes a rule. Any other correction waits for a repeat.
+            </p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Rule cases">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Case</th>
+                    <th scope="col">You say</th>
+                    <th scope="col">What happens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Keep a rule</th>
+                    <td data-label="You say">
+                      <q>Remember this: new RPCs go in orders-service.</q>
+                    </td>
+                    <td data-label="What happens">
+                      An active premise and a decision note in your brain home.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Correct the agent</th>
+                    <td data-label="You say"><q>No, keep it in cluster-service.</q></td>
+                    <td data-label="What happens">
+                      A candidate, or one more <code>seen</code> line on an existing one.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Keep a rule to one scope</th>
+                    <td data-label="You say"><q>That only applies at work.</q></td>
+                    <td data-label="What happens">
+                      The premise gets the scope of the repo, so personal repos skip it.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Drop a rule</th>
+                    <td data-label="You say"><q>Forget that rule.</q></td>
+                    <td data-label="What happens">
+                      <code>brain premise rm</code> archives it. The list shows the result.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Check rule use</th>
+                    <td data-label="You say"><q>Which rules never apply?</q></td>
+                    <td data-label="What happens">
+                      <code>brain premise stats</code> lists unused, stale, noisy, ready, and
+                      expired premises. You decide each one.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Import old corrections</th>
+                    <td data-label="You say">
+                      <q>Which of my corrections are not premises yet?</q>
+                    </td>
+                    <td data-label="What happens">
+                      A table of proposed premises with their sources. Only the rows you approve are
+                      added.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="plan" aria-labelledby="plan-title">
+            <h2 id="plan-title">Plan the work</h2>
+            <p class="lead">Flows match the state of the repo. The agent offers at most three.</p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Planning cases">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Case</th>
+                    <th scope="col">You say</th>
+                    <th scope="col">What happens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Pick the next step</th>
+                    <td data-label="You say"><q>What should I do next?</q></td>
+                    <td data-label="What happens">
+                      <code>brain next</code> ranks the flows that match, with the reason for each.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Stress-test a plan</th>
+                    <td data-label="You say"><q>Grill this plan.</q></td>
+                    <td data-label="What happens">
+                      Questions in rounds, each with a recommended answer, then a check of the
+                      decisions that are hard to undo.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Define when a task is done</th>
+                    <td data-label="You say"><q>Define the DoD.</q></td>
+                    <td data-label="What happens">
+                      One criterion per requirement, each with a check. You approve it before work
+                      starts.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Research on the web</th>
+                    <td data-label="You say"><q>What changed in React 20?</q></td>
+                    <td data-label="What happens">
+                      The brain-web-researcher agent answers with sources. Before any command or
+                      install from it runs, you see the text and approve it.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Save a flow</th>
+                    <td data-label="You say"><q>Save this as a flow.</q></td>
+                    <td data-label="What happens">
+                      A flow file with its signals and steps. You see the diff first.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="branches" aria-labelledby="branches-title">
+            <h2 id="branches-title">Branches and worktrees</h2>
+            <p class="lead">Plans first. The agent changes nothing before you approve.</p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Branch cases">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Case</th>
+                    <th scope="col">You say</th>
+                    <th scope="col">What happens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Split a branch into PRs</th>
+                    <td data-label="You say"><q>Split this branch into PRs.</q></td>
+                    <td data-label="What happens">
+                      A plan of parts, files, dependencies, and merge order. After your yes, one
+                      worktree per part. Commits wait for you.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Clean worktrees</th>
+                    <td data-label="You say"><q>Clean the merged worktrees.</q></td>
+                    <td data-label="What happens">
+                      <code>brain worktree list</code> marks merged and gone ones. Only the ones you
+                      approve are removed.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="skills" aria-labelledby="skills-title">
+            <h2 id="skills-title">Skills</h2>
+            <p class="lead">A draft skill loads nowhere until you accept it.</p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Skill cases">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Case</th>
+                    <th scope="col">You say</th>
+                    <th scope="col">What happens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Turn rules into a skill</th>
+                    <td data-label="You say"><q>These keep coming up. Make a skill.</q></td>
+                    <td data-label="What happens">
+                      A draft under <code>skills/drafts/</code> in your brain home, and a pattern
+                      note.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Accept a draft</th>
+                    <td data-label="You say"><q>Accept go-error-wrapping.</q></td>
+                    <td data-label="What happens">
+                      <code>brain accept-skill</code> moves it and commits that one move. It does
+                      not push.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Find a skill</th>
+                    <td data-label="You say">
+                      <q>Is there a skill for Go context cancellation?</q>
+                    </td>
+                    <td data-label="What happens">
+                      The add command, shown. Nothing installs unless you ask.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Update third-party skills</th>
+                    <td data-label="You say"><q>Are the vendor skills current?</q></td>
+                    <td data-label="What happens">
+                      <code>pnpm skills:check</code>, and the update when you ask for it.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="upkeep" aria-labelledby="upkeep-title">
+            <h2 id="upkeep-title">Upkeep</h2>
+            <p class="lead">Keep the home in sync and the rules consistent.</p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Upkeep cases">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Case</th>
+                    <th scope="col">You say</th>
+                    <th scope="col">What happens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Sync the brain home</th>
+                    <td data-label="You say"><q>Sync the brain.</q></td>
+                    <td data-label="What happens">
+                      <code>brain home sync</code> commits, pulls, and pushes your home. On a
+                      conflict, you pick the text.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Refine the home</th>
+                    <td data-label="You say"><q>Are my premises consistent?</q></td>
+                    <td data-label="What happens">
+                      The brain-home-refiner agent returns findings with exact fixes. It changes
+                      nothing.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Audit the workspace</th>
+                    <td data-label="You say"><q>Do the repo rules contradict the brain?</q></td>
+                    <td data-label="What happens">
+                      <code>brain workspace check</code> reports broken links, drift, and rules that
+                      contradict a premise. Team repos stay untouched.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="container">
+        <p class="statement">
+          Premises are rules. Skills are workflows. Engram is the session log.
+        </p>
+        <div class="links">
+          <ul>
+            <li><a href="use-cases.html">Use cases</a></li>
+            <li><a href="flows.html">Flows</a></li>
+            <li>
+              <a href="https://github.com/d0whc3r/agent-brain/tree/master/docs">Documentation</a>
+            </li>
+            <li><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+          <small>MIT licence.</small>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

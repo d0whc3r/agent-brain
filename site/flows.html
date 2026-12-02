@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flows: the tasks agent-brain runs for you</title>
+    <meta
+      name="description"
+      content="The nine flows of agent-brain: when each one matches the repo state, what it runs, and when it is done."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="slab">
+      <div class="container">
+        <a class="wordmark" href="./" aria-label="agent-brain home">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="1" y="1" width="8" height="8" rx="1" fill="currentColor" />
+            <rect x="11" y="1" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="1" y="11" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="11" y="11" width="8" height="8" rx="1" fill="var(--color-accent-2)" />
+          </svg>
+          agent-brain
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li class="hide-s"><a href="./#how">How it works</a></li>
+            <li><a href="use-cases.html">Use cases</a></li>
+            <li><a href="flows.html" aria-current="page">Flows</a></li>
+            <li class="hide-s"><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="page-head">
+        <div class="container">
+          <h1>Flows for the tasks you repeat</h1>
+          <p class="lead">
+            A flow is a task with its steps, its skills, and its check for done. The agent picks one
+            from the state of the repo.
+          </p>
+        </div>
+      </div>
+
+      <section class="section--s" aria-labelledby="match-title">
+        <div class="container ruler-note">
+          <div>
+            <h2 id="match-title">How a flow matches</h2>
+            <p class="then">
+              Each flow lists signals: the branch, a clean tree, the PR state, the changed file
+              kinds, the repo. Every signal it sets must match. More matching signals rank higher. A
+              flow with no signals matches everywhere and ranks last.
+            </p>
+          </div>
+          <figure class="term cut graphite">
+            <figcaption><strong>brain next</strong><span>sample repo orders-api</span></figcaption>
+            <pre tabindex="0"><span class="dim">$</span> brain next
+<span class="dim">repo orders-api, scope work, branch feat/refund-rpc, ahead 0,
+behind 0, clean, pr none, worktrees 1</span>
+1. prepare-pr: Run the checks and draft the PR for a clean
+   feature branch with no PR.
+2. self-review: Review your own branch in a fresh context
+   before you open the PR.
+3. split-branch: Split a big branch into several worktrees,
+   each a reviewable PR, after a detailed plan.
+4. grill-plan: Stress-test a plan, a design, or a decision
+   before work starts.
+5. review-branch: Review the branch or PR of another author
+   with one agent per lens, then verify the findings.</pre>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section--s band" aria-labelledby="list-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="list-title">The nine flows</h2>
+            <p class="lead">
+              A flow in your brain home with the same name replaces the one shipped here.
+            </p>
+          </div>
+          <ol class="flows">
+            <li id="self-review">
+              <div>
+                <h3>self-review</h3>
+                <p class="model">Subagents on opus</p>
+              </div>
+              <div>
+                <p>Review your own branch in a fresh context before you open the PR.</p>
+                <p>
+                  Done when a session note per worktree exists in <code>memory/sessions/</code> of
+                  the brain home, each finding has an answer from the user, and the review shows the
+                  result of <code>brain dod lint --done</code>. Next flow: <code>prepare-pr</code>.
+                </p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>feature branch, PR none</dd>
+                <dt>Skills</dt>
+                <dd>
+                  brain-tp-requesting-code-review, brain-worktrees, brain-dod,
+                  brain-tp-code-simplification, brain-learn
+                </dd>
+                <dt>Agents</dt>
+                <dd>brain-reviewer</dd>
+                <dt>MCP</dt>
+                <dd>brain-premises</dd>
+              </dl>
+            </li>
+            <li id="prepare-pr">
+              <div>
+                <h3>prepare-pr</h3>
+                <p class="model">Subagents on sonnet</p>
+              </div>
+              <div>
+                <p>Run the checks and draft the PR for a clean feature branch with no PR.</p>
+                <p>
+                  Done when <code>brain dod lint --done</code> passes and the user has the draft, or
+                  the PR exists because the user asked.
+                </p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>feature branch, clean tree, PR none</dd>
+                <dt>Skills</dt>
+                <dd>
+                  brain-tp-git-workflow-and-versioning, brain-tp-verification-before-completion,
+                  brain-dod
+                </dd>
+              </dl>
+            </li>
+            <li id="review-branch">
+              <div>
+                <h3>review-branch</h3>
+                <p class="model">Subagents on opus</p>
+              </div>
+              <div>
+                <p>
+                  Review the branch or PR of another author with one agent per lens, then verify the
+                  findings.
+                </p>
+                <p>
+                  Done when each finding has an answer from the user and the session note exists in
+                  <code>memory/sessions/</code> of the brain home.
+                </p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>anywhere, ranked last</dd>
+                <dt>Skills</dt>
+                <dd>
+                  brain-tp-differential-review, brain-tp-doubt-driven-development,
+                  brain-tp-requesting-code-review, brain-dod
+                </dd>
+                <dt>Agents</dt>
+                <dd>brain-reviewer</dd>
+                <dt>MCP</dt>
+                <dd>brain-premises</dd>
+              </dl>
+            </li>
+            <li id="address-review">
+              <div>
+                <h3>address-review</h3>
+                <p class="model">Subagents on opus</p>
+              </div>
+              <div>
+                <p>Triage the review comments on a PR that has changes requested.</p>
+                <p>
+                  Done when each comment has a fix or a drafted reply, and the user has read the
+                  drafts.
+                </p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>PR changes requested or open</dd>
+                <dt>Skills</dt>
+                <dd>brain-tp-receiving-code-review, brain-learn</dd>
+              </dl>
+            </li>
+            <li id="split-branch">
+              <div>
+                <h3>split-branch</h3>
+                <p class="model">Subagents on opus</p>
+              </div>
+              <div>
+                <p>
+                  Split a big branch into several worktrees, each a reviewable PR, after a detailed
+                  plan.
+                </p>
+                <p>
+                  Done when each part has a worktree whose checks pass, and a proof shows no lost
+                  change. Commits and PRs wait for the user.
+                </p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>feature branch</dd>
+                <dt>Skills</dt>
+                <dd>brain-worktrees</dd>
+                <dt>Agents</dt>
+                <dd>brain-split-planner</dd>
+              </dl>
+            </li>
+            <li id="sync-with-main">
+              <div>
+                <h3>sync-with-main</h3>
+                <p class="model">Subagents on sonnet</p>
+              </div>
+              <div>
+                <p>
+                  Bring a feature branch up to date with the default branch and re-check what a
+                  rebase can break.
+                </p>
+                <p>Done when the branch is not behind and the checks pass.</p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>feature branch, behind the default branch</dd>
+              </dl>
+            </li>
+            <li id="grill-plan">
+              <div>
+                <h3>grill-plan</h3>
+                <p class="model">Subagents on opus</p>
+              </div>
+              <div>
+                <p>Stress-test a plan, a design, or a decision before work starts.</p>
+                <p>
+                  Done when no open question is left and the user confirms the shared understanding.
+                </p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>anywhere, ranked last</dd>
+                <dt>Skills</dt>
+                <dd>brain-tp-grilling, brain-tp-doubt-driven-development, brain-learn</dd>
+                <dt>Agents</dt>
+                <dd>brain-web-researcher</dd>
+              </dl>
+            </li>
+            <li id="db-migration">
+              <div>
+                <h3>db-migration</h3>
+                <p class="model">Subagents on sonnet</p>
+              </div>
+              <div>
+                <p>Check an alembic migration for one head and a correct parent.</p>
+                <p>Done when there is one head and the DB tests pass.</p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>migration files changed</dd>
+              </dl>
+            </li>
+            <li id="brain-care">
+              <div>
+                <h3>brain-care</h3>
+                <p class="model">Subagents on sonnet</p>
+              </div>
+              <div>
+                <p>
+                  Keep the brain current: home consistency, premise stats, workspace drift, and new
+                  rules from memory.
+                </p>
+                <p>
+                  Done when the check passes, and each refiner finding and each flagged premise has
+                  a decision.
+                </p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>repo agent-brain</dd>
+                <dt>Skills</dt>
+                <dd>
+                  brain-workspace-audit, brain-harvest, brain-garden, brain-tp-writing-for-agents,
+                  brain-learn
+                </dd>
+                <dt>Agents</dt>
+                <dd>brain-home-refiner</dd>
+                <dt>MCP</dt>
+                <dd>brain-premises, engram</dd>
+              </dl>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section--s" aria-labelledby="own-title">
+        <div class="container ruler-note">
+          <div>
+            <h2 id="own-title">Write your own</h2>
+            <p class="then">
+              Say “save this as a flow” after you repeat a sequence. The agent writes the file in
+              your brain home and shows you the diff first.
+            </p>
+          </div>
+          <figure class="term cut graphite">
+            <figcaption>
+              <strong>flows/sync-with-main.md</strong><span>frontmatter</span>
+            </figcaption>
+            <pre tabindex="0"><span class="dim">---</span>
+<span class="tok">name:</span> sync-with-main
+<span class="tok">description:</span> Bring a feature branch up to date with the default
+  branch and re-check what a rebase can break.
+<span class="tok">branch:</span> feature
+<span class="tok">behind:</span> true
+<span class="tok">model:</span> sonnet
+<span class="dim">---</span></pre>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="container">
+        <p class="statement">
+          Premises are rules. Skills are workflows. Engram is the session log.
+        </p>
+        <div class="links">
+          <ul>
+            <li><a href="use-cases.html">Use cases</a></li>
+            <li><a href="flows.html">Flows</a></li>
+            <li>
+              <a href="https://github.com/d0whc3r/agent-brain/tree/master/docs">Documentation</a>
+            </li>
+            <li><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+          <small>MIT licence.</small>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

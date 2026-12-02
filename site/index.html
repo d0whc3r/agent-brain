@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>agent-brain: your coding agent keeps your rules</title>
+    <meta
+      name="description"
+      content="State a review rule once. Claude Code, Codex, OpenCode, and agy read it from your own git repo in every session."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="fonts/familjen-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="site.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="slab">
+      <div class="container">
+        <a class="wordmark" href="./" aria-label="agent-brain home">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="1" y="1" width="8" height="8" rx="1" fill="currentColor" />
+            <rect x="11" y="1" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="1" y="11" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="11" y="11" width="8" height="8" rx="1" fill="var(--color-accent-2)" />
+          </svg>
+          agent-brain
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li class="hide-s"><a href="#how">How it works</a></li>
+            <li><a href="use-cases.html">Use cases</a></li>
+            <li><a href="flows.html">Flows</a></li>
+            <li class="hide-s"><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <canvas class="field" aria-hidden="true"></canvas>
+        <div class="container">
+          <div>
+            <h1 id="hero-title">Your agent keeps your rules.</h1>
+            <p class="lead">State a rule once. Claude Code, Codex, OpenCode, and agy apply it.</p>
+            <div class="actions">
+              <a class="key key--primary" href="#install">Install it</a>
+              <a class="key" href="https://github.com/d0whc3r/agent-brain">Read the source</a>
+            </div>
+            <p class="terms">MIT licence. Needs Node 24, pnpm, and git.</p>
+          </div>
+          <div class="before-after">
+            <div class="said cut">
+              <small>Monday, in the orders-api repo, you say</small>
+              <p>Remember this: new RPCs go in orders-service, not orders-api.</p>
+            </div>
+            <figure class="term cut graphite">
+              <figcaption>
+                <strong>Tuesday, a new session</strong><span>session hook</span>
+              </figcaption>
+              <pre
+                tabindex="0"
+                class="wrap"
+              ><span class="dim">Brain: repo orders-api, scope work.</span>
+<span class="dim">…</span>
+<mark>- [always] New RPCs go in orders-service, not orders-api. (rpc-in-orders-service, scope work)</mark><span class="dim">…</span>
+Flows that match this repo state: grill-plan, review-branch.</pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="how-title">One store, four agents</h2>
+            <p class="lead">Four tools read one set of Markdown files in your own git repo.</p>
+          </div>
+          <div
+            class="map-wrap"
+            tabindex="0"
+            role="group"
+            aria-label="System map, scrolls sideways on small screens"
+          >
+            <svg class="map" viewBox="0 0 1200 560" role="img" aria-labelledby="map-title" data-map>
+              <title id="map-title">
+                System map: you talk to Claude Code, Codex, OpenCode, or agy. Each tool reaches the
+                session hook, the brain-premises MCP server, and the brain CLI. All four read and
+                write your brain home, a private git repo that brain home sync keeps the same on
+                each machine. The brain repo holds only code.
+              </title>
+              <g class="edges">
+                <path
+                  class="edge"
+                  d="M180 260 H220 M220 92 V404 M220 92 H260 M220 196 H260 M220 300 H260 M220 404 H260"
+                />
+                <path
+                  class="edge"
+                  d="M480 92 H520 M480 196 H520 M480 300 H520 M480 404 H520 M520 92 V404 M520 132 H560 M520 260 H560 M520 388 H560"
+                />
+                <path class="edge" d="M800 260 H880 M800 388 H840 V300 H880" />
+                <path class="edge edge--hot" d="M800 132 H880" />
+                <path class="edge edge--dash" d="M680 476 V424" />
+                <path class="edge edge--dash" d="M1030 440 V476" />
+                <circle class="tick" cx="220" cy="260" r="3.5" />
+                <circle class="tick" cx="520" cy="260" r="3.5" />
+                <circle class="tick" cx="880" cy="132" r="3.5" />
+              </g>
+              <g class="node node--you" data-node style="--i: 0">
+                <rect x="0" y="210" width="180" height="100" rx="8" />
+                <text x="20" y="252">You</text>
+                <text class="sub" x="20" y="280">plain words in chat</text>
+              </g>
+              <g class="node" data-node style="--i: 1">
+                <rect x="260" y="56" width="220" height="72" rx="8" />
+                <text x="280" y="86">Claude Code</text>
+                <text class="sub" x="280" y="110">skills, agents, hook, MCP</text>
+              </g>
+              <g class="node" data-node style="--i: 1">
+                <rect x="260" y="160" width="220" height="72" rx="8" />
+                <text x="280" y="190">Codex</text>
+                <text class="sub" x="280" y="214">skills, hook, MCP</text>
+              </g>
+              <g class="node" data-node style="--i: 1">
+                <rect x="260" y="264" width="220" height="72" rx="8" />
+                <text x="280" y="294">OpenCode</text>
+                <text class="sub" x="280" y="318">skills, hook, MCP</text>
+              </g>
+              <g class="node" data-node style="--i: 1">
+                <rect x="260" y="368" width="220" height="72" rx="8" />
+                <text x="280" y="398">agy</text>
+                <text class="sub" x="280" y="422">one plugin: skills, hook, MCP</text>
+              </g>
+              <g class="node" data-node style="--i: 2">
+                <rect x="560" y="96" width="240" height="72" rx="8" />
+                <text x="580" y="126">Session hook</text>
+                <text class="sub" x="580" y="150">prints the active premises</text>
+              </g>
+              <g class="node" data-node style="--i: 2">
+                <rect x="560" y="224" width="240" height="72" rx="8" />
+                <text x="580" y="254">brain-premises MCP</text>
+                <text class="sub" x="580" y="278">premise_list, premise_add</text>
+              </g>
+              <g class="node" data-node style="--i: 2">
+                <rect x="560" y="352" width="240" height="72" rx="8" />
+                <text x="580" y="382">brain CLI</text>
+                <text class="sub" x="580" y="406">premise, next, dod, home</text>
+              </g>
+              <g class="node node--home" data-node style="--i: 3">
+                <rect x="880" y="40" width="300" height="400" rx="8" />
+                <text x="904" y="80">Your brain home</text>
+                <text class="sub" x="904" y="104">a private git repo</text>
+                <text class="path" x="904" y="152">brain.config.json</text>
+                <text class="path" x="904" y="188">memory/premises/</text>
+                <text class="path" x="904" y="224">memory/decisions/</text>
+                <text class="path" x="904" y="260">memory/sessions/</text>
+                <text class="path" x="904" y="296">dod/</text>
+                <text class="path" x="904" y="332">flows/</text>
+                <text class="path" x="904" y="368">skills/</text>
+              </g>
+              <g class="node" data-node style="--i: 4">
+                <rect x="560" y="476" width="240" height="72" rx="8" />
+                <text x="580" y="506">brain repo</text>
+                <text class="sub" x="580" y="530">code only, updates skip your home</text>
+              </g>
+              <g class="node" data-node style="--i: 4">
+                <rect x="880" y="476" width="300" height="72" rx="8" />
+                <text x="904" y="506">Your other machine</text>
+                <text class="sub" x="904" y="530">same home, after brain home sync</text>
+              </g>
+            </svg>
+          </div>
+          <dl class="legend">
+            <div>
+              <dt>Session hook</dt>
+              <dd>Prints the active premises when a session opens.</dd>
+            </div>
+            <div>
+              <dt>CLI and MCP server</dt>
+              <dd>One library, so no second database.</dd>
+            </div>
+            <div>
+              <dt>Scopes</dt>
+              <dd>The git origin owner keeps work rules out of personal repos.</dd>
+            </div>
+            <div>
+              <dt>Sync</dt>
+              <dd><code>brain home sync</code> commits, pulls, and pushes.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section band" id="say" aria-labelledby="say-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="say-title">Say it in plain words</h2>
+            <p class="lead">No slash commands. Real commands, real output.</p>
+          </div>
+          <div class="switch" data-switch>
+            <div class="tray" role="tablist" aria-label="What you say">
+              <button
+                type="button"
+                role="tab"
+                id="t-remember"
+                aria-controls="p-remember"
+                aria-selected="true"
+              >
+                Remember this
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="t-correct"
+                aria-controls="p-correct"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                No, not like that
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="t-next"
+                aria-controls="p-next"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                What next?
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="t-dod"
+                aria-controls="p-dod"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Define the DoD
+              </button>
+            </div>
+            <div class="panes">
+              <section class="pane" role="tabpanel" id="p-remember" aria-labelledby="t-remember">
+                <div>
+                  <p class="you">“Remember this: new RPCs go in orders-service.”</p>
+                  <p class="then">An explicit ask becomes an active rule at once.</p>
+                </div>
+                <figure class="term cut graphite">
+                  <figcaption><strong>brain premise add</strong><span>orders-api</span></figcaption>
+                  <pre
+                    tabindex="0"
+                  ><span class="dim">$</span> brain premise add "New RPCs go in orders-service, not orders-api." \
+    --strength always --scope work --repo orders-api
+rpc-in-orders-service
+<span class="dim">$</span> cat memory/premises/rpc-in-orders-service.md
+<span class="dim">---</span>
+<span class="tok">id:</span> rpc-in-orders-service
+<span class="tok">text:</span> New RPCs go in orders-service, not orders-api.
+<span class="tok">strength:</span> always
+<span class="tok">scope:</span> "work"
+<span class="tok">repos:</span>
+  - orders-api
+<span class="tok">status:</span> active
+<span class="dim">---</span></pre>
+                </figure>
+              </section>
+              <section
+                class="pane"
+                role="tabpanel"
+                id="p-correct"
+                aria-labelledby="t-correct"
+                hidden
+              >
+                <div>
+                  <p class="you">“No, wrap that error with the call that failed.”</p>
+                  <p class="then">A plain correction becomes a candidate that counts repeats.</p>
+                </div>
+                <figure class="term cut graphite">
+                  <figcaption>
+                    <strong>brain premise seen</strong><span>second correction</span>
+                  </figcaption>
+                  <pre
+                    tabindex="0"
+                  ><span class="dim">$</span> brain premise seen go-error-wrapping \
+    --repo orders-api --origin correction
+<span class="dim">$</span> cat memory/premises/go-error-wrapping.md
+<span class="dim">---</span>
+<span class="tok">id:</span> go-error-wrapping
+<span class="tok">text:</span> Wrap a Go error with the call that failed.
+<span class="tok">status:</span> candidate
+<span class="tok">seen:</span>
+  - 2026-11-30 orders-api correction
+  - 2026-12-02 orders-api correction
+<span class="dim">---</span></pre>
+                </figure>
+              </section>
+              <section class="pane" role="tabpanel" id="p-next" aria-labelledby="t-next" hidden>
+                <div>
+                  <p class="you">“What should I do next?”</p>
+                  <p class="then">The agent matches flows to the repo state.</p>
+                </div>
+                <figure class="term cut graphite">
+                  <figcaption><strong>brain next</strong><span>feat/refund-rpc</span></figcaption>
+                  <pre tabindex="0"><span class="dim">$</span> brain next
+<span class="dim">repo orders-api, scope work, branch feat/refund-rpc, ahead 0,
+behind 0, clean, pr none, worktrees 1</span>
+1. prepare-pr: Run the checks and draft the PR for a clean
+   feature branch with no PR.
+2. self-review: Review your own branch in a fresh context
+   before you open the PR.
+3. split-branch: Split a big branch into several worktrees,
+   each a reviewable PR, after a detailed plan.</pre>
+                </figure>
+              </section>
+              <section class="pane" role="tabpanel" id="p-dod" aria-labelledby="t-dod" hidden>
+                <div>
+                  <p class="you">“Define the DoD for this task.”</p>
+                  <p class="then">Done means each check passed.</p>
+                </div>
+                <figure class="term cut graphite">
+                  <figcaption><strong>brain dod lint</strong><span>this website</span></figcaption>
+                  <pre
+                    tabindex="0"
+                  ><span class="dim">- [ ]</span> A GitHub Actions workflow publishes site/ to GitHub
+      Pages on a push to master that changes site/
+  <span class="tok">- check:</span> `grep -q "actions/deploy-pages" .github/workflows/pages.yml`
+  <span class="tok">- pass:</span> exit 0
+<span class="dim">$</span> brain dod lint --task site-pages
+ok: 7 criteria</pre>
+                </figure>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="learn" aria-labelledby="learn-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="learn-title">A correction earns its place</h2>
+            <p class="lead">One slip is not a rule. A repeat on a second day is.</p>
+          </div>
+          <ol class="ruler">
+            <li>
+              <time datetime="2026-11-30">30 November</time><span class="state">seen 1</span>
+              <p>You correct the agent. It stores a candidate.</p>
+            </li>
+            <li>
+              <time datetime="2026-12-02">2 December</time><span class="state">seen 2</span>
+              <p>The same correction, another day. Stats flag it ready.</p>
+            </li>
+            <li class="on">
+              <time datetime="2026-12-02">2 December</time><span class="state">active</span>
+              <p>You say yes. It becomes a rule.</p>
+            </li>
+            <li class="on">
+              <time datetime="2026-12-03">Next session</time><span class="state">quoted</span>
+              <p>Each session and review quotes it.</p>
+            </li>
+          </ol>
+          <div class="ruler-note">
+            <p>A candidate with no repeat in 30 days expires.</p>
+            <figure class="term cut graphite">
+              <figcaption><strong>brain premise stats</strong><span>one row</span></figcaption>
+              <pre tabindex="0"><span class="dim">$</span> brain premise stats | grep go-error
+go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</span></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section band" id="tools" aria-labelledby="tools-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="tools-title">What the install sets up</h2>
+            <p class="lead">One script adds the session hook to each tool it finds.</p>
+          </div>
+          <div class="table-wrap" tabindex="0" role="group" aria-label="Install per tool">
+            <table class="stack-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tool</th>
+                  <th scope="col">Skills and agents</th>
+                  <th scope="col">MCP servers</th>
+                  <th scope="col">Your one step</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Claude Code</th>
+                  <td data-label="Skills and agents">Linked from the checkout</td>
+                  <td data-label="MCP servers">brain-premises, chrome-devtools</td>
+                  <td data-label="Your one step">Start a new session</td>
+                </tr>
+                <tr>
+                  <th scope="row">Codex</th>
+                  <td data-label="Skills and agents">Read from <code>~/.agents/skills</code></td>
+                  <td data-label="MCP servers">brain-premises, chrome-devtools</td>
+                  <td data-label="Your one step">Trust the hook once in <code>/hooks</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">OpenCode</th>
+                  <td data-label="Skills and agents">Read from <code>~/.agents/skills</code></td>
+                  <td data-label="MCP servers">You add them from <code>mcp/snippets/</code></td>
+                  <td data-label="Your one step">
+                    Paste the brain instructions into <code>AGENTS.md</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">agy</th>
+                  <td data-label="Skills and agents">
+                    Skills in the plugin <code>~/.gemini/config/plugins/brain</code>
+                  </td>
+                  <td data-label="MCP servers">brain-premises, chrome-devtools, in the plugin</td>
+                  <td data-label="Your one step">Start a new session</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="install" aria-labelledby="install-title">
+        <div class="container install">
+          <div>
+            <h2 id="install-title">Install in three commands</h2>
+            <p class="lead">Clone the repo, run the script, and open a new session.</p>
+            <p class="after">
+              Add <code>--dry-run</code> to preview.
+              <a href="https://github.com/d0whc3r/agent-brain/blob/master/docs/getting-started.md"
+                >Every install option</a
+              >
+            </p>
+          </div>
+          <ol>
+            <li>
+              <div class="cmd">
+                <code
+                  >git clone https://github.com/d0whc3r/agent-brain.git
+                  ~/.local/share/agent-brain/repo</code
+                ><button class="copy" type="button" data-copy>Copy</button>
+              </div>
+            </li>
+            <li>
+              <div class="cmd">
+                <code>cd ~/.local/share/agent-brain/repo</code
+                ><button class="copy" type="button" data-copy>Copy</button>
+              </div>
+            </li>
+            <li>
+              <div class="cmd">
+                <code>scripts/install.sh</code
+                ><button class="copy" type="button" data-copy>Copy</button>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="container">
+        <p class="statement">
+          Premises are rules. Skills are workflows. Engram is the session log.
+        </p>
+        <div class="links">
+          <ul>
+            <li><a href="use-cases.html">Use cases</a></li>
+            <li><a href="flows.html">Flows</a></li>
+            <li>
+              <a href="https://github.com/d0whc3r/agent-brain/tree/master/docs">Documentation</a>
+            </li>
+            <li><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+          <small>MIT licence. Example output uses the sample repo orders-api.</small>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
