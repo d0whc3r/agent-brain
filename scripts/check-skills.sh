@@ -78,40 +78,7 @@ for dir in skills/active/*/; do
 done
 shopt -u nullglob
 
-# The frontmatter name is the directory name, and the description has 1 to 1024 characters.
-# The YAML parser of the brain reads the frontmatter, as an agent tool does.
-node --input-type=module - skills/active/*/SKILL.md <<'JS'
-import { readFileSync } from "node:fs";
-import { basename, dirname } from "node:path";
-import { frontmatter } from "./lib/frontmatter.mjs";
-
-for (const skill of process.argv.slice(2)) {
-  let fields = {};
-  try {
-    fields = frontmatter(readFileSync(skill, "utf8"));
-  } catch {
-    // Invalid YAML is a bad frontmatter below.
-  }
-  const fail = (message) => {
-    console.error(message);
-    process.exit(1);
-  };
-  if (!Object.hasOwn(fields, "name")) {
-    fail(`bad frontmatter in ${skill}`);
-  }
-  const name = String(fields.name ?? "");
-  if (name !== basename(dirname(skill))) {
-    fail(`name mismatch in ${skill}: frontmatter is ${name || "empty"}`);
-  }
-  const description = String(fields.description ?? "").trim();
-  if (description === "") {
-    fail(`${skill} has no description`);
-  }
-  if (description.length > 1024) {
-    fail(`${skill} description is longer than 1024 characters`);
-  }
-}
-JS
+# scripts/checks_test.go checks the frontmatter name and description of each skill.
 
 for agent in agents/*.md; do
   case "$(basename "$agent")" in

@@ -1,0 +1,163 @@
+[
+  {
+    "name": "premise_list",
+    "description": "Load the complete active rule set for the repo and scope before work or review. Includes matching global rules. Candidates are opt-in and do not apply.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repo": { "type": "string", "description": "repo name. Empty lists every premise of the status." },
+        "scope": {
+          "type": "string",
+          "description": "scope of the repo from brain.config.json. An empty string is a repo in no scope: it gets only premises with scope \"*\" and repos \"*\". Omit to skip the scope filter."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "candidate"],
+          "description": "candidate waits for repeats and reviews skip it. Default active."
+        }
+      }
+    }
+  },
+  {
+    "name": "premise_get",
+    "description": "Read one rule by id, with its strength, status, scope, decision source, and body: the reason and the exceptions. Read the body before you report a finding from the rule.",
+    "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string", "description": "premise id" } },
+      "required": ["id"]
+    }
+  },
+  {
+    "name": "premise_add",
+    "description": "Save a lasting user rule. Explicit instructions may be active; other corrections start as candidate. Search first for repeats. repeat_of is only a local model hint; repeat_error is the reason the local model gave no hint.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "premise id. Empty uses a slug of the text." },
+        "text": { "type": "string", "description": "one sentence" },
+        "strength": {
+          "type": "string",
+          "enum": ["always", "never", "prefer"],
+          "description": "always requires the text; never forbids the action in the text; prefer is a default"
+        },
+        "scope": {
+          "type": "string",
+          "description": "scope name from brain.config.json, or \"*\" for a rule that holds in every scope"
+        },
+        "repos": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "At least one repo name. \"*\" matches every repo."
+        },
+        "source": {
+          "type": "string",
+          "description": "relative path of the decision note inside the brain, such as memory/decisions/<file>.md"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "candidate"],
+          "description": "candidate waits for repeats and reviews skip it. Default active."
+        }
+      },
+      "required": ["text", "strength", "scope", "repos"]
+    }
+  },
+  {
+    "name": "premise_update",
+    "description": "Change fields of one premise. An omitted field keeps its value. Use premise_delete to drop a premise.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "premise id" },
+        "text": { "type": "string", "description": "one sentence" },
+        "strength": {
+          "type": "string",
+          "enum": ["always", "never", "prefer"],
+          "description": "always requires the text; never forbids the action in the text; prefer is a default"
+        },
+        "scope": {
+          "type": "string",
+          "description": "scope name from brain.config.json, or \"*\" for a rule that holds in every scope"
+        },
+        "repos": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "At least one repo name. \"*\" matches every repo."
+        },
+        "source": {
+          "type": "string",
+          "description": "relative path of the decision note inside the brain, such as memory/decisions/<file>.md"
+        },
+        "status": { "type": "string", "enum": ["active", "candidate"], "description": "active promotes a candidate." }
+      },
+      "required": ["id"]
+    }
+  },
+  {
+    "name": "premise_seen",
+    "description": "Record one repeat of a premise: the date, the repo, and the origin.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "premise id" },
+        "repo": { "type": "string", "minLength": 1, "description": "repo where the repeat happened" },
+        "origin": {
+          "type": "string",
+          "enum": ["correction", "defect"],
+          "description": "correction from the user, or defect found by a review"
+        },
+        "date": { "type": "string", "description": "YYYY-MM-DD. Default today." }
+      },
+      "required": ["id", "repo", "origin"]
+    }
+  },
+  {
+    "name": "premise_delete",
+    "description": "Archive a premise by id in memory/dropped; it stops applying and disappears from search.",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string", "description": "premise id" } },
+      "required": ["id"]
+    }
+  },
+  {
+    "name": "premise_search",
+    "description": "Find active and candidate rules by literal text or id. Optional repo, scope, and status filters match premise_list. Use for discovery or repeats; use premise_list for all applicable rules.",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "case-insensitive substring in rule text or id; no semantic search"
+        },
+        "repo": { "type": "string", "description": "repo name. Empty lists every premise of the status." },
+        "scope": {
+          "type": "string",
+          "description": "scope of the repo from brain.config.json. An empty string is a repo in no scope: it gets only premises with scope \"*\" and repos \"*\". Omit to skip the scope filter."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "candidate"],
+          "description": "Omit to search both active and candidate."
+        }
+      },
+      "required": ["query"]
+    }
+  }
+]

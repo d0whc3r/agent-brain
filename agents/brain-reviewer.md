@@ -38,7 +38,14 @@ Contents:
 2. Call `premise_list` with that repo and that scope (an empty string for `-`). The session context can already list the premises. Call the tool anyway, because the files can change during a session.
 3. Read `AGENTS.md` at the scope root, when it exists, for the repo map. Code in a copy directory is not a source of patterns.
 4. Get the diff. Use `gh pr diff N` for a PR number. Otherwise use `git diff` for local changes and `git diff <default-branch>...HEAD` for the branch. For a branch of another author, use `git diff origin/<default-branch>...origin/<branch>`, or read the worktree the flow made for it.
-5. Pick the kinds of the changed files of the reviewed range with the rules of `kindsOf` in `<brain>/lib/flows.mjs`. Read that function: it maps the extensions, the test and migration paths, and the dependency manifests and lockfiles. Every review also uses `review`. Skills of kind `workflow` belong to flows, not to reviews, so skip them here. When the caller names a lens, load only the skills of that lens (see below).
+5. Pick the kinds of the changed files of the reviewed range with these rules. One file can give more than one kind.
+   - `migration`: a path under `migrations/` or `alembic/versions/`, at any depth.
+   - `deps`: a file named `package.json`, `pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `go.mod`, `go.sum`, `pyproject.toml`, `uv.lock`, `poetry.lock`, or `requirements*.txt`.
+   - `test`: a path that holds `_test.go`, `.test.` or `.spec.` before a `js`, `jsx`, `ts`, or `tsx` extension, or a `test/` or `tests/` folder.
+   - By the text after the last dot: `go` gives `go`, `py` gives `python`, `proto` gives `proto`, `ts`, `tsx`, `js`, and `jsx` give `ui`, and `md` gives `docs`.
+
+   Every review also uses `review`. Skills of kind `workflow` belong to flows, not to reviews, so skip them here. When the caller names a lens, load only the skills of that lens (see below).
+
 6. Read `skills/third-party.json`. For each skill whose kinds match, read `<brain>/.agents/skills/<name>/SKILL.md`. The installed name of that skill is `brain-tp-<name>`. Do not install a skill in this turn.
 7. Check the size, the verification story, and the Definition of Done (see below).
 8. Review the diff: the tests first, then the code on the five axes. Apply every active `always` and `never` premise. A `prefer` premise is a note. It becomes a failure only after the user marks it `always`. For `deps`, apply the Dependency Discipline section of `brain-tp-code-review-and-quality`, and search the lockfile diff for the changed packages, as `skip-generated-files` describes.

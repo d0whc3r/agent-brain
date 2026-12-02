@@ -66,21 +66,30 @@
           <p>
             Your premises, notes, DoDs, flows, and skills live in your brain home, a folder on your
             machine. You decide whether that folder is a git repo and where its remote is. The brain
-            repo holds only code.
+            release holds only code.
           </p>
           <h2 id="network">Network calls</h2>
           <p>The tool makes these calls, and only these:</p>
           <ul>
             <li>
-              git fetch, pull, and push to the remotes that you set for the brain repo and the brain
-              home. The session hook starts a fast-forward pull of the home in the background.
+              git fetch, pull, and push to the remote that you set for the brain home. The session
+              hook starts a fast-forward pull of the home in the background.
             </li>
             <li>
               <code>gh pr view</code> to GitHub, when a command needs the state of a pull request.
             </li>
             <li>
-              Package downloads at install and update: pnpm and npm packages, the chrome-devtools
-              MCP server through npx, third-party skills, and the optional language servers.
+              The release archive and its <code>checksums.txt</code> from GitHub, at install and at
+              <code>brain update --apply</code>. The installer and <code>brain update</code> ask the
+              GitHub API for the list of releases.
+            </li>
+            <li>
+              git fetch of the brain repo, when you run <code>brain update</code> in a git checkout
+              of the brain repo. With <code>--apply</code>, a fast-forward pull follows.
+            </li>
+            <li>
+              npm packages through npx: the chrome-devtools MCP server, and the skills tool in a
+              checkout of the brain repo. The optional language servers through npm and uv.
             </li>
             <li>
               An optional local Ollama model at <code>localhost:11434</code>, only when you turn it

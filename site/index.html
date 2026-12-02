@@ -57,7 +57,7 @@
               <a class="key key--primary" href="#install">Install it</a>
               <a class="key" href="https://github.com/d0whc3r/agent-brain">Read the source</a>
             </div>
-            <p class="terms">MIT licence. Needs Node 24, pnpm, and git.</p>
+            <p class="terms">MIT licence. Needs git, and Node for npx.</p>
           </div>
           <div class="before-after">
             <div class="said cut">
@@ -74,7 +74,8 @@
               ><span class="dim">Brain: repo orders-api, scope work.</span>
 <span class="dim">…</span>
 <mark>- [always] New RPCs go in orders-service, not orders-api. (rpc-in-orders-service, scope work)</mark><span class="dim">…</span>
-Flows that match this repo state: grill-plan, review-branch.</pre>
+Flows that match this repo state: prepare-pr, self-review, split-branch. The brain-next skill runs them.
+<span class="dim">…</span></pre>
             </figure>
           </div>
         </div>
@@ -170,7 +171,7 @@ Flows that match this repo state: grill-plan, review-branch.</pre>
               </g>
               <g class="node" data-node style="--i: 4">
                 <rect x="560" y="476" width="240" height="72" rx="8" />
-                <text x="580" y="506">brain repo</text>
+                <text x="580" y="506">brain release</text>
                 <text class="sub" x="580" y="530">code only, updates skip your home</text>
               </g>
               <g class="node" data-node style="--i: 4">
@@ -260,17 +261,18 @@ Flows that match this repo state: grill-plan, review-branch.</pre>
                   <pre
                     tabindex="0"
                   ><span class="dim">$</span> brain premise add "New RPCs go in orders-service, not orders-api." \
-    --strength always --scope work --repo orders-api
+    --id rpc-in-orders-service --strength always --scope work --repo orders-api
 rpc-in-orders-service
 <span class="dim">$</span> cat memory/premises/rpc-in-orders-service.md
 <span class="dim">---</span>
 <span class="tok">id:</span> rpc-in-orders-service
 <span class="tok">text:</span> New RPCs go in orders-service, not orders-api.
 <span class="tok">strength:</span> always
-<span class="tok">scope:</span> "work"
+<span class="tok">scope:</span> work
 <span class="tok">repos:</span>
   - orders-api
 <span class="tok">status:</span> active
+<span class="tok">source:</span> ""
 <span class="dim">---</span></pre>
                 </figure>
               </section>
@@ -297,7 +299,12 @@ rpc-in-orders-service
 <span class="dim">---</span>
 <span class="tok">id:</span> go-error-wrapping
 <span class="tok">text:</span> Wrap a Go error with the call that failed.
+<span class="tok">strength:</span> always
+<span class="tok">scope:</span> work
+<span class="tok">repos:</span>
+  - orders-api
 <span class="tok">status:</span> candidate
+<span class="tok">source:</span> ""
 <span class="tok">seen:</span>
   - 2026-11-30 orders-api correction
   - 2026-12-02 orders-api correction
@@ -313,13 +320,15 @@ rpc-in-orders-service
                   <figcaption><strong>brain next</strong><span>feat/refund-rpc</span></figcaption>
                   <pre tabindex="0"><span class="dim">$</span> brain next
 <span class="dim">repo orders-api, scope work, branch feat/refund-rpc, ahead 0,
-behind 0, clean, pr none, worktrees 1</span>
+behind 0, clean, pr none, worktrees 1
+kinds: -; 1 active premises</span>
 1. prepare-pr: Run the checks and draft the PR for a clean
    feature branch with no PR.
 2. self-review: Review your own branch in a fresh context
    before you open the PR.
 3. split-branch: Split a big branch into several worktrees,
-   each a reviewable PR, after a detailed plan.</pre>
+   each a reviewable PR, after a detailed plan.
+<span class="dim">…</span></pre>
                 </figure>
               </section>
               <section class="pane" role="tabpanel" id="p-dod" aria-labelledby="t-dod" hidden>
@@ -383,7 +392,7 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
         <div class="container">
           <div class="head">
             <h2 id="tools-title">What the install sets up</h2>
-            <p class="lead">One script adds the session hook to each tool it finds.</p>
+            <p class="lead">One command adds the session hook to each tool it finds.</p>
           </div>
           <div class="table-wrap" tabindex="0" role="group" aria-label="Install per tool">
             <table class="stack-table">
@@ -398,7 +407,7 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
               <tbody>
                 <tr>
                   <th scope="row">Claude Code</th>
-                  <td data-label="Skills and agents">Linked from the checkout</td>
+                  <td data-label="Skills and agents">Linked from the release</td>
                   <td data-label="MCP servers">brain-premises, chrome-devtools</td>
                   <td data-label="Your one step">Start a new session</td>
                 </tr>
@@ -435,12 +444,13 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
           <div>
             <h2 id="install-title">Install with one command</h2>
             <p class="lead">
-              The installer asks where to put the repo and your rules, then shows a dry run.
+              The installer downloads the brain, asks where to put your rules, then shows a dry run.
             </p>
             <p class="after">
-              Add <code>-s -- --yes</code> to take every default.
+              Add <code>-s -- --yes</code> to take every default. Update later with
+              <code>brain update --apply</code>.
               <a href="https://github.com/d0whc3r/agent-brain/blob/master/docs/getting-started.md"
-                >Install by hand</a
+                >Install options</a
               >
             </p>
           </div>

@@ -1,23 +1,26 @@
 // OpenCode has no SessionStart event. This plugin adds the same text before each model call.
-// realpath keeps the brain root correct when install links this file into the plugin folder.
+// realpath finds the brain root when install links this file into the plugin folder. Install
+// links the brain command to brain in that root. BRAIN_BIN overrides the command.
 import { spawn } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { stat } from "node:fs/promises";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
 
 const here = dirname(realpathSync(import.meta.filename));
-const brainRoot = join(here, "..", "..");
-const script = join(brainRoot, "bin", "session-premises.mjs");
-// The link in the OpenCode plugin folder breaks a relative import, so load the brain code by path.
-const { brainHome } = await import(pathToFileURL(join(brainRoot, "lib", "premise.mjs")).href);
+const brainBin = process.env.BRAIN_BIN || join(here, "..", "..", "brain");
+
+function brainHome() {
+  return process.env.BRAIN_HOME || join(homedir(), ".local", "share", "agent-brain", "home");
+}
+
 const cache = new Map();
 
-// runPremises feeds the session directory to the shared script. A non-zero exit rejects with
-// the stderr of the script.
+// runPremises feeds the session directory to brain hook session-start. A non-zero exit rejects
+// with the stderr of the command.
 function runPremises(cwd) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [script], { stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(brainBin, ["hook", "session-start"], { stdio: ["pipe", "pipe", "pipe"] });
     let out = "";
     let stderr = "";
     const timer = setTimeout(() => {
@@ -59,7 +62,7 @@ export async function markerTime(path) {
 }
 
 // loadPremiseText caches one directory until the premise folder changes. A failure caches no
-// text, so the script runs again only after the premise folder changes.
+// text, so the command runs again only after the premise folder changes.
 export async function loadPremiseText(cwd, run = runPremises) {
   const mtime = await markerTime(join(brainHome(), "memory", "premises"));
   const hit = cache.get(cwd);

@@ -202,7 +202,7 @@ You load `brain-workspace-audit`. You run `brain workspace check`. You read `doc
 
 User: "Update the third-party skills." "Are the vendor skills current?"
 
-You run `pnpm skills:check`. When the user asks to update, you run `pnpm skills:update`. You show what changed. You do not push.
+Each release holds the third-party skills. You run `brain update`, and you run `brain update --apply` when the user asks. In a git checkout of the brain repo, you run `brain skills check`, and `brain skills update --apply` when the user asks. You show what changed. You do not push.
 
 ## What you do not wait for
 

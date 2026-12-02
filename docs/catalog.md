@@ -36,7 +36,7 @@ Every skill and agent that the brain installs, and its premise MCP server, carri
 
 Skills, agents, and flows find the brain code with `brain root`, the data of the user with `brain home`, and a scope root with `brain scope`. `scripts/check-paths.sh` fails when one of them names an absolute home path.
 
-The install writes a receipt to `~/.local/share/agent-brain/installed.txt`. `brain installed` prints it. A later install removes the link of each item that the new version dropped. After a move of the checkout, it replaces the links of the old place. The uninstall removes each link in the receipt, then scans for links into the checkout and for dead brain links. A receipt whose checkout is gone goes with its dead links.
+The install writes a receipt to `~/.local/share/agent-brain/installed.txt`. `brain installed` prints it. A later install removes the link of each item that the new version dropped. After a move of the brain files, it replaces the links of the old place. The uninstall removes each link in the receipt, then scans for links into the brain files and for dead brain links. A receipt whose brain files are gone goes with its dead links.
 
 ## The map
 
@@ -56,10 +56,10 @@ The install writes a receipt to `~/.local/share/agent-brain/installed.txt`. `bra
 | Third-party skill | A vendored skill, read when a review flow needs it | `.agents/skills/`, listed in `skills/third-party.json` |
 | Agent | A subagent with its own context and tools | `agents/` |
 | Flow | A task you do often, with the signals that match it and its steps | `flows/`, and home: `flows/` for the flows of the user, which replace a brain flow of the same name |
-| `brain` command | The CLI that reads and writes premises, and reads flows, worktrees, and workspace conflicts | `bin/brain.mjs` |
+| `brain` command | The CLI that reads and writes premises, and reads flows, worktrees, and workspace conflicts. It also installs, updates, and removes the setup | One Go binary, built from `cmd/brain/` |
 | MCP server | Tools that the chat calls directly | `mcp/snippets/` |
 | Code intelligence plugin | The `brain-lsp` language servers for Go, TypeScript, protobuf, and Python, which Claude Code loads as `brain-lsp@skills-dir` | `plugins/brain-lsp/`, described in [integrations.md](integrations.md#code-intelligence) |
-| Session hook | Prints premises, invalid premise files, and matching flows when a chat starts | `bin/session-premises.mjs`, registered from `hooks/catalog.json` |
+| Session hook | Prints premises, invalid premise files, and matching flows when a chat starts | `brain hook session-start`, registered from `hooks/catalog.json` |
 
 ## Scopes
 
@@ -118,7 +118,7 @@ These skills live in `skills/active/`. The install links them, and the third-par
 
 1. It runs `brain scope` for the repo name and its scope.
 2. It calls `premise_list` for that repo and scope.
-3. It reads the third-party skills whose kind matches the changed files, as `kindsOf` in `lib/flows.mjs` maps them, and always `review`. [Third-party skills](#third-party-skills) lists the kinds.
+3. It reads the third-party skills whose kind matches the changed files, as `brain next` maps them, and always `review`. [Third-party skills](#third-party-skills) lists the kinds.
 4. It reviews, then tries to prove each finding wrong. It drops a finding when the input cannot reach the code or when the problem is older than the diff. It reports how many findings it dropped.
 5. It checks a finding that depends on library behavior against the official docs, with `brain-tp-source-driven-development`.
 6. It reports code smells from a baseline of 12 (after Fowler, via mattpocock/skills) as "possible" notes, never as findings. `brain-tp-code-simplification` shapes the fix.
@@ -153,7 +153,7 @@ A flow is a file in `flows/` of the brain, or in `flows/` of the brain home for 
 | `sync-with-main` | Feature branch behind the default branch (`origin/HEAD`) |  | sonnet | Not behind, checks pass |
 | `prepare-pr` | Clean feature branch with no PR | `brain-tp-git-workflow-and-versioning`, `brain-tp-verification-before-completion`, `brain-dod` | sonnet | `brain dod lint --done` passes and you have the PR draft |
 | `address-review` | The PR is open or has changes requested | `brain-tp-receiving-code-review`, `brain-learn` | opus | Each comment has a fix or a drafted reply |
-| `brain-care` | In this repo | `brain-home-refiner`, `brain-workspace-audit`, `brain-harvest`, `brain-garden`, `brain-tp-writing-for-agents` | sonnet | `pnpm run check` passes and each flagged premise has a decision |
+| `brain-care` | In this repo | `brain-home-refiner`, `brain-workspace-audit`, `brain-harvest`, `brain-garden`, `brain-tp-writing-for-agents` | sonnet | `go test ./...` and `pnpm run check` pass, and each flagged premise has a decision |
 | `split-branch` | Feature branch, when you ask to split it or `brain-next` sees a big diff | `brain-split-planner`, `brain-worktrees` | opus for the plan, sonnet to apply | Each part has a worktree whose checks pass, and no change is lost |
 | `grill-plan` | Any repo, when you ask to stress-test a plan ("grill this") | `brain-tp-grilling`, `brain-tp-doubt-driven-development`, `brain-web-researcher` on sonnet | opus | No open question is left and you confirm the shared understanding |
 
@@ -198,7 +198,7 @@ The repo keeps every third-party skill once, in `.agents/skills/`, in the open A
 
 Two internal skills help with skills: `brain-tp-find-skills` finds a third-party skill, and `brain-tp-skill-creator` writes and validates one. Say "Is there a skill for Go context cancellation?" or "Write a skill for our proto field numbers." A new skill goes to `skills/drafts/`.
 
-Add a skill to the catalog with `brain skills add owner/repo --skill NAME --kind KIND`. Update the copies with `pnpm skills:update`.
+Each release holds the third-party skills, and `brain update --apply` brings new copies. In a git checkout of the brain repo, add a skill to the catalog with `brain skills add owner/repo --skill NAME --kind KIND --apply`, and update the copies with `brain skills update --apply`.
 
 ## Commands
 
@@ -210,7 +210,7 @@ The agent runs these. You can run them too.
 | --- | --- |
 | `brain premise list [--repo NAME] [--scope NAME] [--status active\|candidate]` | Active premises with their scope, or candidates with `--status candidate`. `--scope ""` lists what a repo in no scope gets. |
 | `brain scope [--cwd DIR]` | The scope, repo, owner, and scope root of a directory |
-| `brain root` | The path of the brain checkout |
+| `brain root` | The path of the brain files: the release folder, or the checkout |
 | `brain home` | The path of the brain home: your config, premises, notes, and skills |
 | `brain home migrate --from DIR [--apply]` | Copy the config, premises, notes, standing DoDs, and your flows and skills from an old checkout that kept them. It never overwrites a home file that you changed, and exits 1 on a conflict |
 | `brain home starters [--apply]` | List the starter premises of the template that your home lacks, and skip one that you removed. `--apply` adds them as candidates |
@@ -223,7 +223,7 @@ The agent runs these. You can run them too.
 | `brain premise rm ID` | Move a premise to `memory/dropped/` in the brain home |
 | `brain premise search QUERY [--repo NAME] [--scope NAME] [--status active\|candidate]` | Literal text or ID search. Defaults to active and candidate; optional filters match `list`. |
 | `brain premise stats` | Per active premise: applied, hits, rejected, and last use, with a flag: `unused`, `stale` (not applied in 90 days), `noisy` (rejected 2 times or more, and at least as often as applied), or `idle` (applied 10 times or more with no hit). Per candidate: repeats and last repeat, with a flag: `ready` (2 corrections or 3 defects on 2 distinct days or more) or `expired` (no repeat in 30 days). |
-| `brain premise check` | Print each file in `memory/premises/` of the brain home that `add` would reject, with the reason, and exit 1. Print `ok: N premises` when every file is valid. `pnpm run check` runs it. |
+| `brain premise check` | Print each file in `memory/premises/` of the brain home that `add` would reject, with the reason, and exit 1. Print `ok: N premises` when every file is valid. `brain home sync` runs it. |
 
 Pass at least one `--repo` when you add a premise. Use `--repo "*"` for every repo in its scope.
 
@@ -251,24 +251,24 @@ Updates and deletes keep the Markdown body and additional Obsidian metadata. If 
 | Command | What it does |
 | --- | --- |
 | `brain workspace check` | The conflicts between the repos in the scope roots and the brain, read from disk now: `broken`, `version`, `collision`. Exit 1 when it prints a line. |
-| `pnpm skills:drift` | Short name for `brain workspace check` |
-| `brain skills list` / `check` / `add` / `update` / `sync` / `remove` | Manage the third-party catalog and the vendored copies |
+| `brain skills list` / `check` / `add` / `update` / `sync` / `remove` | Manage the third-party catalog and the vendored copies. `add`, `update`, `sync`, and `remove` work only in a git checkout of the brain repo |
 | `brain accept-skill NAME` | Move a draft to active and commit |
 | `brain link-skills --target PATH [--apply]` | Link the brain and third-party skills into a tool path. Removes brain links to skills that are gone, and skips entries that another install owns. Prints `added`, `updated`, `unchanged`, `removed`, or `skipped` for each link. |
 | `brain mcp` | Start the premise MCP server |
 | `brain mcp check` | Start a fresh server over stdio and verify its code version, tool schemas, and shared premise store. This checks a new process, not a connection already held by an app. |
 | `brain installed` | The install receipt: each skill, agent, command, MCP server, hook, and instruction block the install added |
 
-### Repo checks
+### Install and update
 
 | Command | What it does |
 | --- | --- |
-| `pnpm run check` | Each check of the `check` script in `package.json` |
-| `brain update [--apply]` | Fetch the brain checkout and show the commits behind `origin`. With `--apply`, fast-forward the checkout, run `scripts/install.sh`, and say when the MCP servers must restart |
-| `scripts/install.sh` | Install or update the whole setup |
-| `scripts/uninstall.sh` | Remove the setup. Keeps the repo, the brain home, and the Chrome profile. |
+| `brain install [--dry-run] [--home DIR] [--home-repo URL] [--no-git-guard] [--no-codex] [--no-agy] [--no-lsp]` | Install or update the whole setup |
+| `brain uninstall [--dry-run] [--remove-backups]` | Remove the setup. Keeps the brain files, the brain home, and the Chrome profile |
+| `brain update [--apply]` | Show the current version and the latest release. With `--apply`, download and verify the latest release, switch `current` to it, keep the previous release, and run `brain install` again with the install options of the last install. In a git checkout, `--apply` runs `git pull --ff-only`, and you build and install the brain |
+| `brain hook session-start [--format agy]` | Print the premises and the flows for the session hook |
+| `brain chrome-mcp` | Start the Chrome MCP server with the Chrome profile of the brain |
 
-Both scripts take `--dry-run`, which prints the changes and writes nothing, and `--help`. `scripts/uninstall.sh --remove-backups` also removes the `.brain-bak` copies of the config files. [Getting started](getting-started.md#2-install-once) lists the install options, and [Brain home](home.md) describes the setup and the sync of the home.
+`brain install` and `brain uninstall` take `--dry-run`, which prints the changes and writes nothing, and `--help`. `brain uninstall --remove-backups` also removes the `.brain-bak` copies of the config files. [Getting started](getting-started.md#2-install-once) lists the install options, and [Brain home](home.md) describes the setup and the sync of the home.
 
 ## MCP servers
 
@@ -279,7 +279,7 @@ Both scripts take `--dry-run`, which prints the changes and writes nothing, and 
 | Engram | `mem_save`, `mem_search`, and more | The session log. `brain-harvest` reads it. The markdown notes stay the source for rules. |
 | Atlassian | Jira and Confluence | No flow uses it now. |
 
-The install registers `brain-premises` and `chrome-devtools` in Claude Code and Codex from `mcp/snippets/`. OpenCode reads them from dotfiles. The install does not register the optional Obsidian MCP. [Its setup notes](../mcp/snippets/obsidian.md) describe the manual setup.
+The install registers `brain-premises` (`brain mcp`) and `chrome-devtools` (`brain chrome-mcp`) in Claude Code and Codex, with the path of `~/.local/bin/brain`. OpenCode reads them from dotfiles: [the snippet files](../mcp/snippets/) show the same servers for that manual setup. The install does not register the optional Obsidian MCP. [Its setup notes](../mcp/snippets/obsidian.md) describe the manual setup.
 
 ## Hooks and settings
 
@@ -287,7 +287,7 @@ The install registers `brain-premises` and `chrome-devtools` in Claude Code and 
 | --- | --- |
 | Git confirmation rules in `~/.claude/settings.json` | Commit, push, hard reset, clean, forced branch delete, and `brain home sync` ask before they run, so the premises about commit and push hold even when the model misses them. The install adds the rules and the uninstall removes them. |
 | Deny rule `mcp__plugin_ecc_chrome-devtools` in `~/.claude/settings.json` | Claude Code refuses the tools of the ecc plugin server `chrome-devtools`, so a UI check uses the user server with the Chrome profile and the screenshot folder of the scope. The install adds the rule and the uninstall removes it. |
-| Session premises hook | The install writes it for Claude Code, Codex, and OpenCode from [hooks/catalog.json](../hooks/catalog.json). In any git repo, it prints the scope, the premises of that scope, the three best flows, the browser server and the screenshot folder of the scope, and each invalid premise file that it did not apply. It skips the pull-request lookup, and it starts `git pull --ff-only` of the brain home without a wait, so it stays fast. It also says when the brain checkout is behind origin, by the refs of the last fetch, and asks you to run `brain update --apply`. Codex skips a new hook until you trust it in `/hooks`. |
+| Session premises hook | The install writes it for Claude Code, Codex, OpenCode, and agy from [hooks/catalog.json](../hooks/catalog.json). In any git repo, it prints the scope, the premises of that scope, the three best flows, the browser server and the screenshot folder of the scope, and each invalid premise file that it did not apply. It skips the pull-request lookup, and it starts `git pull --ff-only` of the brain home without a wait, so it stays fast. In a git checkout of the brain repo, it also says when the checkout is behind origin, by the refs of the last fetch, and asks you to run `brain update --apply`. Codex skips a new hook until you trust it in `/hooks`. |
 | `.claude/settings.json` in this repo | Allows the read-only premise commands and the tests. Asks before `git commit`, `git push`, and a premise delete. |
 
 ## Files and notes

@@ -1,12 +1,12 @@
 # Brain home: setup, sync, and updates
 
-The brain home is a git repo of your own. It holds your data: `brain.config.json`, your premises and notes, the standing DoD of each repo, and your own flows and skills. The brain repo holds only code. An update of the code never changes your home, and git keeps the home the same on each machine.
+The brain home is a git repo of your own. It holds your data: `brain.config.json`, your premises and notes, the standing DoD of each repo, and your own flows and skills. The brain release holds only code. An update of the code never changes your home, and git keeps the home the same on each machine.
 
 What you do:
 
-- Keep the home in a private git repo, and install each machine with `scripts/install.sh --home-repo <url>`.
+- Keep the home in a private git repo, and install each machine with `--home-repo <url>`.
 - Run `brain home sync` after a change. It commits, pulls, and pushes the home. Each new session pulls the home in the background.
-- Update the brain with `brain update --apply`. It pulls the brain repo with `--ff-only`, then runs `scripts/install.sh`.
+- Update the brain with `brain update --apply`. It downloads the latest release, then runs `brain install`.
 
 Contents:
 
@@ -21,12 +21,10 @@ Contents:
 ## Set up the first machine
 
 1. Create an empty private repo for your home, such as `my-brain-home` on GitHub. Do not add a README or a license, so the repo has no commit.
-2. Clone the brain repo, and install it with your home repo:
+2. Install the brain with your home repo:
 
    ```bash
-   git clone https://github.com/d0whc3r/agent-brain.git ~/.local/share/agent-brain/repo
-   cd ~/.local/share/agent-brain/repo
-   scripts/install.sh --home-repo git@github.com:<you>/my-brain-home.git
+   curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --home-repo git@github.com:<you>/my-brain-home.git
    ```
 
    The install clones the empty repo into `~/.local/share/agent-brain/home`, and fills it from the template: a config with no scopes, the folders for your notes, and starter premises as candidates.
@@ -48,13 +46,13 @@ brain home sync
 
 ## Add a second machine
 
-Clone the brain repo, and install it with the same home repo:
+Install the brain with the same home repo:
 
 ```bash
-git clone https://github.com/d0whc3r/agent-brain.git ~/.local/share/agent-brain/repo
-cd ~/.local/share/agent-brain/repo
-scripts/install.sh --home-repo git@github.com:<you>/my-brain-home.git
+curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --home-repo git@github.com:<you>/my-brain-home.git
 ```
+
+On a machine that has the brain already, run `brain install --home-repo git@github.com:<you>/my-brain-home.git`.
 
 The install clones your home with every premise, note, standing DoD, flow, and skill. It adds no starter premises to a home that has data. Start a new chat session to load the premises.
 
@@ -71,7 +69,7 @@ Run `brain home sync` after a change, or ask the agent to sync the brain. Claude
 3. It pushes them.
 4. It checks the premises, as `brain premise check` does.
 
-The session hook of Claude Code, Codex, and OpenCode starts `git pull --ff-only` of the home at the start of each session, and does not wait for it. When both machines have new commits, that pull changes nothing, and `brain home sync` rebases them.
+The session hook of Claude Code, Codex, OpenCode, and agy starts `git pull --ff-only` of the home at the start of each session, and does not wait for it. When both machines have new commits, that pull changes nothing, and `brain home sync` rebases them.
 
 `brain accept-skill` commits its own change. `brain home sync` commits every other change in the home layout. These actions write to the home:
 
@@ -105,7 +103,9 @@ brain update
 brain update --apply
 ```
 
-`brain update` fetches origin and prints the branch, the default branch, the commits behind and ahead, and whether the tree is clean. `brain update --apply` refuses a dirty tree, another branch, or a diverged branch. Otherwise it runs `git pull --ff-only` and `scripts/install.sh`, and it says when to restart the MCP server.
+`brain update` prints the current version and the latest release, and changes no file. `brain update --apply` downloads the release archive for your system, checks its sha256, and unpacks it to `~/.local/share/agent-brain/releases/<version>`. Then it switches the `current` link to it, keeps the previous release, and runs `brain install` again with the install options of your last install. The update uses the newest release that has the archive for your system and `checksums.txt`, and skips a newer release without them. Restart the MCP servers after the update, with `/mcp` in Claude Code.
+
+In a git checkout of the brain repo, `brain update --apply` runs `git pull --ff-only` instead. It refuses a dirty tree, another branch, or a diverged branch. Then build and install the brain with `go build -o brain ./cmd/brain` and `./brain install`.
 
 The install does three things for the home:
 
@@ -115,13 +115,17 @@ The install does three things for the home:
 
 When the install changed the home, run `brain home sync`. A release that changes the format of the home has a `BREAKING CHANGE` note in `CHANGELOG.md`, with the steps to follow.
 
+### Upgrade from the Node version
+
+The `brain update --apply` of the Node version fails, because it calls `scripts/install.sh`, which is gone. Run [the curl installer](getting-started.md#2-install-once) once instead. It replaces the links and the hooks of the Node checkout, and it removes the Codex trust of the old hook. Then you can remove the old checkout folder: `~/.local/share/agent-brain/repo` for a curl install of the Node version, or your own clone. In Codex, trust the new hook once in `/hooks`.
+
 ## Share a premise with every user
 
 A premise in your home applies only to you. To offer it to every user of the brain, add it to the starter premises in the brain repo:
 
 1. Copy `memory/premises/<id>.md` from your home to `templates/home/memory/premises/<id>.md` in the brain repo.
 2. In the copy, set `status: candidate` and `source: ""`, and remove the `seen` entries. A new home has no decision notes and no history.
-3. Run `pnpm run check`, commit the file in the brain repo, and open a pull request.
+3. Run `go test ./...` and `pnpm run check`, commit the file in the brain repo, and open a pull request.
 
 Other users get the premise as a candidate with their next update, through `brain home starters`.
 
@@ -130,7 +134,7 @@ Other users get the premise as a candidate with their next update, through `brai
 Before the brain home existed, the brain repo held the config, the premises, and the notes. Move them once:
 
 1. Do not pull the old checkout. A pull removes the data files that git tracks.
-2. Clone the new version into a new folder, and run `scripts/install.sh` there. Add `--home-repo` when you already have a home repo.
+2. Install the new version with the installer. Add `--home-repo` when you already have a home repo.
 3. Run `brain home migrate --from <old checkout>`. It prints the plan: each file that it adds, updates, or leaves unchanged, and each conflict with a home file that you changed.
 4. Run it again with `--apply`. It never overwrites a home file that you changed, and it exits 1 when a conflict keeps a file out.
 5. Run `brain home sync`, then remove the old checkout.
@@ -139,7 +143,7 @@ Before the brain home existed, the brain repo held the config, the premises, and
 
 | The home | The install |
 | --- | --- |
-| Does not exist | Creates it from `templates/home`, and starts a git repo there |
+| Does not exist | Creates it from `templates/home` of the release, and starts a git repo there |
 | Is empty, with `--home-repo` | Clones the repo. An empty repo gets the template |
 | Holds only `.git` | Fills it from the template |
 | Holds your files | Changes no file, and adds the folders of a newer template |

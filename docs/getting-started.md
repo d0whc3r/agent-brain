@@ -2,7 +2,7 @@
 
 You talk to the agent in the code repo. The agent runs the brain commands. You do not type slash commands, and you do not paste a workflow.
 
-This page gets you from "I cloned the repo" to "I asked for a review in chat".
+This page gets you from "I installed the brain" to "I asked for a review in chat".
 
 Contents:
 
@@ -18,13 +18,13 @@ Contents:
 
 | Requirement | Why | Detail |
 | --- | --- | --- |
-| Node 24 or later | Runs `brain` | `node --version` |
-| pnpm | Installs the dependencies | The install script adds pnpm with `npm install -g pnpm` when it is missing |
+| git | Clones and syncs your brain home, and reads the repo state | `git --version` |
+| Node | Runs `npx` for the Chrome MCP server and the third-party skills | `npx --version` |
 | Claude Code, OpenCode, Codex, or agy | The chat | Open a new session after install |
-| `~/.local/bin` on `PATH` | The agent finds `brain` | The install script prints the export line when it is missing |
+| `~/.local/bin` on `PATH` | The agent finds `brain` | The installer prints the export line when it is missing |
 | A git repo | The code you talk about | `brain.config.json` maps it to a scope |
 
-Your data lives in the brain home, not in the brain repo. `brain home` prints its path, `~/.local/share/agent-brain/home` by default, and `BRAIN_HOME` overrides it for one command. `brain.config.json` in the home defines your scopes, for example `work` for the repos of your employer and `personal` for your own. The owner of the `origin` picks the scope. Add owners or roots there when you add a place to work.
+Your data lives in the brain home, not in the brain files. `brain home` prints its path, `~/.local/share/agent-brain/home` by default, and `BRAIN_HOME` overrides it for one command. `brain.config.json` in the home defines your scopes, for example `work` for the repos of your employer and `personal` for your own. The owner of the `origin` picks the scope. Add owners or roots there when you add a place to work.
 
 ## 2. Install once
 
@@ -34,27 +34,28 @@ Run the installer:
 curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash
 ```
 
-It stops with the exact fix when git or Node 24 is missing. It asks for the folder of the repo, the folder of your brain home, the git URL of your private home repo, and which tools to set up. Then it can show a dry run before it applies. It clones the repo, or pulls a checkout that exists, and runs `scripts/install.sh` with your answers.
+It stops with the exact fix when git, curl, or tar is missing, and warns when npx is missing. It downloads the archive for your system from the newest GitHub release that has that archive and `checksums.txt`, and checks its sha256. When no release has them, it stops with a link to the releases page. It unpacks the archive to `~/.local/share/agent-brain/releases/<version>`, and links `~/.local/bin/brain` to `~/.local/share/agent-brain/current/brain`. It asks for the folder of your brain home, the git URL of your private home repo, and which tools to set up. Then it can show a dry run, and it runs `brain install` with your answers.
 
 | Option | Effect |
 | --- | --- |
 | `--yes` | Takes the default answer to each question, and applies with no dry run |
-| `--dir DIR` | Clones the repo into `DIR`. The default is `~/.local/share/agent-brain/repo` |
-| `--home DIR`, `--home-repo URL` | Skip the home questions. They have the same effect as in `scripts/install.sh` |
-| `-- OPTIONS` | Passes the rest to `scripts/install.sh`, such as `-- --no-lsp` |
+| `--home DIR`, `--home-repo URL` | Skip the home questions. They have the same effect as in `brain install` |
+| `-- OPTIONS` | Passes the rest to `brain install`, such as `-- --no-lsp` |
+| `--help` | Prints the options |
+| `BRAIN_RELEASES_URL` | The URL of the releases list to read, instead of the GitHub releases of the brain |
+| `BRAIN_DOWNLOAD_URL` | A folder or URL that holds the archive and `checksums.txt`, for an offline or a pinned install |
 
-Pass the options after `bash -s --`, such as `curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --yes`.
+Pass the options after `bash -s --`, such as `curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --yes`. Set a variable before `bash`, such as `curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | BRAIN_DOWNLOAD_URL=file:///path/to/dist bash`.
 
-In a checkout, run the install script directly:
+After the first install, run `brain install` directly:
 
 ```bash
-cd <brain>
-scripts/install.sh
+brain install
 ```
 
-Run it again after a pull or a skill change. That is also the update. Add `--dry-run` to see what would change, and `--help` to list the options.
+Run it again at any time. Each step changes only what differs from the last run. Add `--dry-run` to see what would change, and `--help` to list the options.
 
-To update, run `brain update` to see how many commits the checkout is behind origin. Then run `brain update --apply` to pull the new commits and run the install again. The command stops when the work tree has changes, when the checkout is not on the default branch, or when the branch diverged. When it tells you that the MCP server code changed, run `/mcp` in Claude Code to restart the servers.
+To update, run `brain update`. It prints the current version and the latest release. Then run `brain update --apply`. It downloads the latest release, checks its sha256, switches `~/.local/share/agent-brain/current` to it, keeps the previous release, and runs `brain install` again with the install options of your last install. After an update, run `/mcp` in Claude Code to restart the MCP servers.
 
 | Option | Effect |
 | --- | --- |
@@ -65,11 +66,11 @@ To update, run `brain update` to see how many commits the checkout is behind ori
 | `--no-agy` | Skips the brain plugin for agy. The install also skips agy when `~/.gemini` does not exist |
 | `--no-lsp` | Skips the `brain-lsp` plugin and its language servers |
 
-A part that an option skips keeps what an earlier install added. `scripts/uninstall.sh` removes it.
+A part that an option skips keeps what an earlier install added. `brain uninstall` removes it.
 
-The first install creates the brain home from `templates/home`, or clones it with `--home-repo`: a config with no scopes, the folders for your notes, and starter premises as candidates. A candidate does not apply until you promote it with `brain premise promote ID`. The install never changes a file of the home again. Keep the home in a private git repo, and run `brain home sync` to commit, pull, and push it: [Brain home](home.md) has the steps for a first machine, a second machine, and the sync.
+The first install creates the brain home from the `templates/home` folder of the release, or clones it with `--home-repo`: a config with no scopes, the folders for your notes, and starter premises as candidates. A candidate does not apply until you promote it with `brain premise promote ID`. The install never changes a file of the home again. Keep the home in a private git repo, and run `brain home sync` to commit, pull, and push it: [Brain home](home.md) has the steps for a first machine, a second machine, and the sync.
 
-The script links `brain`, links the brain skills and the third-party skills from `.agents/skills`, registers the MCP servers, and adds the session hook. The hook prints the active premises and the flows that match the repo state when you open a git repo. A repo outside every scope gets only the global premises. A copy or a worktree uses the premises of the repo it was cloned from.
+The install links `brain`, links the brain skills and the third-party skills that come with the release, registers the MCP servers, and adds the session hook. The hook prints the active premises and the flows that match the repo state when you open a git repo. A repo outside every scope gets only the global premises. A copy or a worktree uses the premises of the repo it was cloned from.
 
 A step that changes nothing prints one line. A step that changes something prints one line for each change. The summary counts the installed items and the changes of this run. The `Next` list shows only the steps that apply to you.
 
@@ -81,9 +82,9 @@ OpenCode reads MCP servers and `AGENTS.md` from dotfiles. Add `brain-premises` a
 
 agy (Antigravity CLI) gets one plugin, `~/.gemini/config/plugins/brain`. It holds `brain-premises` and `chrome-devtools` in `mcp_config.json`, the session hook in `hooks.json`, `templates/agent-instructions.md` as `rules/AGENTS.md`, and links to the brain skills. Run `agy plugin list` to see it. The install rebuilds the plugin on each run.
 
-To remove the setup, run `scripts/uninstall.sh`. It also takes `--dry-run`. It removes the trust that Codex keeps in `~/.codex/config.toml` for the checkout and for the session hook. It keeps the repo, the brain home, and the Chrome profile. It lists the `.brain-bak` copies of your config files. Add `--remove-backups` to remove them too.
+To remove the setup, run `brain uninstall`. It also takes `--dry-run`. It removes the trust that Codex keeps in `~/.codex/config.toml` for the brain and for the session hook. It keeps the brain files in `~/.local/share/agent-brain`, the brain home, and the Chrome profile. It lists the `.brain-bak` copies of your config files. Add `--remove-backups` to remove them too.
 
-When you move the checkout, run the install or the uninstall from the new place. Both replace or remove the links of the old place, and remove the Codex trust of the old place. The install never adds a Codex trust. You give it in Codex.
+When the brain files move, run `brain install` or `brain uninstall` from the new place. Both replace or remove the links of the old place, and remove the Codex trust of the old place. The install never adds a Codex trust. You give it in Codex.
 
 The install records each item in `~/.local/share/agent-brain/installed.txt`, and `brain installed` prints it. The uninstall reads that receipt, so it removes only what the install added.
 
@@ -144,7 +145,7 @@ The new line is the proof.
 | "These three rules keep coming up. Make a skill." | Writes a draft under `skills/drafts/` in the brain home and stops |
 | "That draft is good. Make go-error-wrapping active." | Runs `brain accept-skill` and shows the commit. It does not push |
 | "Is there a skill for Go context cancellation?" | Loads `brain-tp-find-skills` and shows the add command. It does not install |
-| "Update the third-party skills." | Runs `pnpm skills:update` and shows the diff |
+| "Update the brain." | Runs `brain update`, and runs `brain update --apply` when you agree. Each release brings the third-party skills |
 | "Do the repo skills match the brain?" | Runs `brain workspace check` and quotes each conflict |
 
 Full phrases and the commands the agent must run are in [use-cases.md](use-cases.md).
@@ -161,10 +162,12 @@ Full phrases and the commands the agent must run are in [use-cases.md](use-cases
 ```bash
 brain premise list --repo orders-service
 brain premise rm PREMISE_ID
-pnpm skills:check
-pnpm skills:update
+brain skills list
+brain update
 ```
 
 `rm` moves the file to `memory/dropped/` in the brain home. The active list no longer returns it.
 
-GitHub refreshes third-party skills every Monday at 06:00 UTC. The workflow is `.github/workflows/update-skills.yml`. It opens a pull request on `bot/update-skills`. Review that diff before you merge.
+Each release holds the third-party skills of that version. `brain skills list` shows them, and `brain update --apply` brings the new ones.
+
+GitHub refreshes the third-party skills of the brain repo every Monday at 06:00 UTC. The workflow is `.github/workflows/update-skills.yml`. It opens a pull request on `bot/update-skills`. Review that diff before you merge.

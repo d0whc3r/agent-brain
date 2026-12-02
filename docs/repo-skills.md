@@ -8,7 +8,7 @@ The live check is:
 brain workspace check
 ```
 
-It hashes `SKILL.md` in each repo of each scope root and compares the shared names with `.agents/skills/` in this repo. It also reports skill links with no readable `SKILL.md`. `pnpm skills:drift` runs the same command. Exit 1 means a line was printed.
+It hashes `SKILL.md` in each repo of each scope root and compares the shared names with `.agents/skills/` of the brain files. It also reports skill links with no readable `SKILL.md`. Exit 1 means a line was printed.
 
 Copy directories are out of scope. Do not learn rules from them.
 

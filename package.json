@@ -2,31 +2,16 @@
   "name": "agent-brain",
   "version": "0.5.0",
   "private": true,
-  "bin": {
-    "brain": "./bin/brain.mjs"
-  },
-  "type": "module",
   "scripts": {
-    "test": "node --test",
-    "lint": "oxlint --deny-warnings",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "check": "oxlint --deny-warnings && oxfmt --check && node --test && node bin/brain.mjs mcp check && BRAIN_HOME=templates/home node bin/brain.mjs premise check && node bin/brain.mjs skills check && bash scripts/check-layout.sh && bash scripts/check-skills.sh && bash scripts/check-paths.sh && bash scripts/check-snippets.sh",
-    "skills:check": "node bin/brain.mjs skills check",
-    "skills:drift": "node bin/brain.mjs workspace check",
-    "skills:update": "node bin/brain.mjs skills sync"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/client": "^2.4.0",
-    "@modelcontextprotocol/server": "^2.4.0",
-    "yaml": "^2.9.1"
+    "check": "test -z \"$(gofmt -l .)\" && go vet ./... && go test ./... && BRAIN_ROOT=\"$PWD\" go run ./cmd/brain mcp check && BRAIN_ROOT=\"$PWD\" BRAIN_HOME=templates/home go run ./cmd/brain premise check && BRAIN_ROOT=\"$PWD\" go run ./cmd/brain skills check && oxfmt --check && bash scripts/check-layout.sh && bash scripts/check-skills.sh && bash scripts/check-paths.sh && bash scripts/check-snippets.sh",
+    "skills:check": "BRAIN_ROOT=\"$PWD\" go run ./cmd/brain skills check",
+    "skills:drift": "BRAIN_ROOT=\"$PWD\" go run ./cmd/brain workspace check",
+    "skills:update": "BRAIN_ROOT=\"$PWD\" go run ./cmd/brain skills sync"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "eslint-plugin-sonarjs": "4.2.3",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
-    "oxlint-tsgolint": "7.0.2009"
+    "oxfmt": "0.81.0"
   },
   "devEngines": {
     "packageManager": {
@@ -39,9 +24,6 @@
       "version": "26.14.0",
       "onFail": "download"
     }
-  },
-  "engines": {
-    "node": ">=24"
   },
   "packageManager": "pnpm@12.25.1"
 }
