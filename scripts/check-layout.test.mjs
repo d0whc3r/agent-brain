@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { frontmatter } from "../lib/stats.mjs";
+import { frontmatter } from "../lib/frontmatter.mjs";
 
 test("TestLayoutKeepsScreenshots", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "brain-layout-"));
