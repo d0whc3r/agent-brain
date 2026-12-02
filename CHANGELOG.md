@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/d0whc3r/agent-brain/compare/v0.5.0...v0.6.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* the brain no longer runs on Node. Install it with the curl installer or a release archive, and run brain install.
+
+### Features
+
+* port the brain to one Go binary and ship it as release archives ([#29](https://github.com/d0whc3r/agent-brain/issues/29)) ([0b03af0](https://github.com/d0whc3r/agent-brain/commit/0b03af0378cec47f48653e1a145fe3be3c79846c))
+
 ## [0.5.0](https://github.com/d0whc3r/agent-brain/compare/v0.4.1...v0.5.0) (2026-12-02)
 
 
