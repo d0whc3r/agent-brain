@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.5.0](https://github.com/d0whc3r/agent-brain/compare/v0.4.1...v0.5.0) (2026-12-02)
+
+
+### Features
+
+* **agents:** add brain-home-refiner and run it first in brain-care ([b99c068](https://github.com/d0whc3r/agent-brain/commit/b99c0689fc06905ce7946bd1dbbf7862fb78617e))
+* **agy:** install the brain as an agy plugin with the MCP servers, session hook, rules, and skills ([7fb2101](https://github.com/d0whc3r/agent-brain/commit/7fb21013346cac55fd48203c496a881253ce4468))
+* **install:** add a curl installer that asks where to install and which tools to set up ([3fa1263](https://github.com/d0whc3r/agent-brain/commit/3fa126303ec58c94a29a5c935ff1d24d0b8e76d4))
+* **site:** add the GitHub Pages site with use cases, flows, privacy, and terms, and an MIT license ([041d41d](https://github.com/d0whc3r/agent-brain/commit/041d41d0eb941d0e92b6aae6a0a32966be864b24))
+* **update:** add brain update and a behind-origin notice in the session hook ([753f27a](https://github.com/d0whc3r/agent-brain/commit/753f27a38f0eb99fc9cee7d11dada79d81e593d2))
+
+
+### Bug Fixes
+
+* **agents:** check the git date of expired candidates and grep decision notes by name in brain-home-refiner ([880ebaf](https://github.com/d0whc3r/agent-brain/commit/880ebaf94dd6fbeb8f75e3f25e5d6796e77340e6))
+* **deps:** resolve cross-spawn 7.1.2 and minimatch 11.0.10 ([0b53610](https://github.com/d0whc3r/agent-brain/commit/0b53610f351af43b177f550794b8cbdfb5b18bcf))
+* **home:** warn about tracked changes outside the layout and rebase a dirty home ([a925177](https://github.com/d0whc3r/agent-brain/commit/a9251773955ceac9d4c60bc2d78a3fa299954cef))
+
 ## [0.4.1](https://github.com/d0whc3r/agent-brain/compare/v0.4.0...v0.4.1) (2026-12-02)
 
 
