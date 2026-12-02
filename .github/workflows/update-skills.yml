@@ -6,27 +6,27 @@ on:
     - cron: "0 6 * * 1"
   workflow_dispatch:
 
+# Each job names its own permissions. The job that runs the third-party skills CLI gets no write
+# access, so the CLI cannot plant a git hook or config next to the push token.
 permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  group: update-skills
-  cancel-in-progress: false
+  contents: read
 
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.patch.outputs.changed }}
     steps:
       - name: Check out the repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Only the push step gets the token.
           persist-credentials: false
 
       - name: Set up pnpm
-        # A third-party action runs with write access, so pin it to a commit.
+        # A third-party action, so pin it to a commit.
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install dependencies
@@ -39,28 +39,71 @@ jobs:
       - name: Confirm every catalog skill is present
         run: node bin/brain.mjs skills check
 
-      - name: Download the reference files that the skills link
-        run: bash scripts/sync-references.sh
-
       - name: Run the checks
         # A pull request from GITHUB_TOKEN starts no CI run, so check the update here.
         run: pnpm run check
+
+      - name: Save the skill changes as a patch
+        id: patch
+        run: |
+          set -euo pipefail
+          # -N puts new files in the diff. This job never commits.
+          git add -N -- .agents/skills skills-lock.json
+          git diff --binary HEAD -- .agents/skills skills-lock.json >"$RUNNER_TEMP/skills.patch"
+          if [ -s "$RUNNER_TEMP/skills.patch" ]; then
+            echo "changed=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "No skill updates."
+          fi
+
+      - name: Upload the patch
+        if: steps.patch.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skills-patch
+          path: ${{ runner.temp }}/skills.patch
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Only the push step gets the token.
+          persist-credentials: false
+
+      - name: Download the patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: skills-patch
+          path: ${{ runner.temp }}/patch
 
       - name: Open a pull request when skills change
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git add -- .agents/skills .agents/references skills-lock.json
-          if git diff --cached --quiet; then
-            echo "No skill updates."
-            exit 0
+          git apply --index "$RUNNER_TEMP/patch/skills.patch"
+          # The patch comes from the job that ran the third-party CLI, so it may change only the skill copies.
+          other="$(git diff --cached --no-renames --name-only | grep -vE '^(\.agents/skills/|skills-lock\.json$)' || true)"
+          if [ -n "$other" ]; then
+            printf 'The patch changes files outside the skill copies:\n%s\n' "$other" >&2
+            exit 1
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           branch="bot/update-skills"
           git checkout -B "$branch"
-          git commit -m "chore: update third-party skills"
+          git -c core.hooksPath=/dev/null \
+            -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore: update third-party skills"
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           # --force-with-lease compares the remote branch with refs/remotes/origin/$branch.
           if git fetch --quiet "$remote" "+refs/heads/$branch:refs/remotes/origin/$branch"; then
