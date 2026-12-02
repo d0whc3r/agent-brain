@@ -361,3 +361,17 @@ test("TestCLIChromeMCPFailsWithoutHomeConfig", async (t) => {
     new RegExp(`no ${join(root, "mcp", "chrome-devtools.json")}: run scripts/install.sh`, "u"),
   );
 });
+
+test("TestCLIInstalledWriteNeedsBinDir", async () => {
+  const result = await invoke(["installed", "write", "--target", "/tmp/nowhere"]);
+
+  assert.equal(result.code, 1);
+  assert.equal(result.stderr, "installed write needs --bin-dir DIR\n");
+});
+
+test("TestCLIFlowsRejectsUnknownFlag", async () => {
+  const result = await invoke(["flows", "--bogus"]);
+
+  assert.equal(result.code, 1);
+  assert.equal(result.stderr, "unknown flag --bogus\n");
+});

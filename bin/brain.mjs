@@ -144,12 +144,12 @@ function brainVersion() {
 
 async function installedWrite(args, stdout) {
   const f = flags(args, { target: "list", "bin-dir": "string", claude: "boolean" });
-  if (f.pos.length > 0) {
-    throw new UsageError();
+  if (f.pos.length > 0 || !f["bin-dir"]) {
+    throw new UsageError(f.pos.length > 0 ? "" : "installed write needs --bin-dir DIR");
   }
   const items = await writeReceipt(
     brainRoot(),
-    { targets: f.target, binDir: f["bin-dir"] ?? "", claude: f.claude, version: brainVersion() },
+    { targets: f.target, binDir: f["bin-dir"], claude: f.claude, version: brainVersion() },
     stdout,
   );
   stdout.write(`${items.length} items in ${receiptPath()}\n`);
@@ -245,6 +245,9 @@ function nextText({ ctx, flows, premises, suggested }) {
 }
 
 async function cmdFlows(args, stdout) {
+  if (flags(args, {}).pos.length > 0) {
+    throw new UsageError();
+  }
   for (const flow of await loadFlows(brainRoot(), brainHome())) {
     stdout.write(`${flow.name}\t${flow.model ?? "-"}\t${flow.description ?? ""}\n`);
   }
