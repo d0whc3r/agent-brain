@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/d0whc3r/agent-brain/compare/v0.6.0...v0.6.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **install:** read /releases/latest before the release list ([096033f](https://github.com/d0whc3r/agent-brain/commit/096033ff8da7621e1ce1eae25e50998746ab0d7c))
+
 ## [0.6.0](https://github.com/d0whc3r/agent-brain/compare/v0.5.0...v0.6.0) (2026-12-02)
 
 
