@@ -34,15 +34,18 @@ Run the installer:
 curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash
 ```
 
-It stops with the exact fix when git or npx is missing. It downloads the release archive for your system from GitHub and checks its sha256. It unpacks the archive to `~/.local/share/agent-brain/releases/<version>`, and links `~/.local/bin/brain` to `~/.local/share/agent-brain/current/brain`. It asks for the folder of your brain home, the git URL of your private home repo, and which tools to set up. Then it can show a dry run, and it runs `brain install` with your answers.
+It stops with the exact fix when git, curl, or tar is missing, and warns when npx is missing. It downloads the archive for your system from the newest GitHub release that has that archive and `checksums.txt`, and checks its sha256. When no release has them, it stops with a link to the releases page. It unpacks the archive to `~/.local/share/agent-brain/releases/<version>`, and links `~/.local/bin/brain` to `~/.local/share/agent-brain/current/brain`. It asks for the folder of your brain home, the git URL of your private home repo, and which tools to set up. Then it can show a dry run, and it runs `brain install` with your answers.
 
 | Option | Effect |
 | --- | --- |
 | `--yes` | Takes the default answer to each question, and applies with no dry run |
 | `--home DIR`, `--home-repo URL` | Skip the home questions. They have the same effect as in `brain install` |
 | `-- OPTIONS` | Passes the rest to `brain install`, such as `-- --no-lsp` |
+| `--help` | Prints the options |
+| `BRAIN_RELEASES_URL` | The URL of the releases list to read, instead of the GitHub releases of the brain |
+| `BRAIN_DOWNLOAD_URL` | A folder or URL that holds the archive and `checksums.txt`, for an offline or a pinned install |
 
-Pass the options after `bash -s --`, such as `curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --yes`.
+Pass the options after `bash -s --`, such as `curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --yes`. Set a variable before `bash`, such as `curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | BRAIN_DOWNLOAD_URL=file:///path/to/dist bash`.
 
 After the first install, run `brain install` directly:
 
@@ -52,7 +55,7 @@ brain install
 
 Run it again at any time. Each step changes only what differs from the last run. Add `--dry-run` to see what would change, and `--help` to list the options.
 
-To update, run `brain update`. It prints the current version and the latest release. Then run `brain update --apply`. It downloads the latest release, checks its sha256, switches `~/.local/share/agent-brain/current` to it, keeps the previous release, and runs `brain install`. After an update, run `/mcp` in Claude Code to restart the MCP servers.
+To update, run `brain update`. It prints the current version and the latest release. Then run `brain update --apply`. It downloads the latest release, checks its sha256, switches `~/.local/share/agent-brain/current` to it, keeps the previous release, and runs `brain install` again with the install options of your last install. After an update, run `/mcp` in Claude Code to restart the MCP servers.
 
 | Option | Effect |
 | --- | --- |

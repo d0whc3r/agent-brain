@@ -81,7 +81,11 @@
             <li>
               The release archive and its <code>checksums.txt</code> from GitHub, at install and at
               <code>brain update --apply</code>. The installer and <code>brain update</code> ask the
-              GitHub API for the latest release.
+              GitHub API for the list of releases.
+            </li>
+            <li>
+              git fetch of the brain repo, when you run <code>brain update</code> in a git checkout
+              of the brain repo. With <code>--apply</code>, a fast-forward pull follows.
             </li>
             <li>
               npm packages through npx: the chrome-devtools MCP server, and the skills tool in a

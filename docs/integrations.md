@@ -1,6 +1,6 @@
 # Tool integrations
 
-This page explains how the brain connects to Claude Code, Codex, OpenCode, agy, Chrome, Obsidian, and a local Ollama model. The installer writes the configuration, and `brain mcp check` confirms that the running `brain-premises` server matches this checkout.
+This page explains how the brain connects to Claude Code, Codex, OpenCode, agy, Chrome, Obsidian, and a local Ollama model. The installer writes the configuration, and `brain mcp check` confirms that the running `brain-premises` server matches this brain binary.
 
 Run [the installation steps](getting-started.md#2-install-once) to set up or update the brain. The [catalog](catalog.md#mcp-servers) lists each MCP server and its purpose.
 
@@ -15,13 +15,13 @@ Contents:
 
 ## Configuration files
 
-[The snippet files](../mcp/snippets/) define the MCP servers. `brain install` expands `${HOME}` and `${BRAIN_ROOT}` when it registers each server.
+`brain install` registers two MCP servers with the path of `~/.local/bin/brain`: `brain-premises`, which runs `brain mcp`, and `chrome-devtools`, which runs `brain chrome-mcp`. [The snippet files](../mcp/snippets/) show the same servers for a manual setup, such as OpenCode.
 
 The installer creates missing Claude Code and Codex configuration files. Before changing an existing file, it saves a `.brain-bak` copy. `brain uninstall --remove-backups` removes those copies. Repeating the install produces the same configuration and preserves links to configuration files.
 
 OpenCode reads its MCP configuration from dotfiles. Add `brain-premises` and `chrome-devtools` there from the snippet files.
 
-agy reads its MCP servers from the brain plugin. `brain install` writes the plugin to `.agents/linked/agy-plugin/brain` of the brain files with the same snippets, and the install links `~/.gemini/config/plugins/brain` to it. `agy plugin validate .agents/linked/agy-plugin/brain` checks it the way agy loads it.
+agy reads its MCP servers from the brain plugin. `brain install` writes the plugin to `.agents/linked/agy-plugin/brain` of the brain files with the same two servers, and the install links `~/.gemini/config/plugins/brain` to it. `agy plugin validate .agents/linked/agy-plugin/brain` checks it the way agy loads it.
 
 The installer registers the session premises hook for Claude Code, Codex, OpenCode, and agy from [hooks/catalog.json](../hooks/catalog.json). `brain.config.json` in the brain home defines the scopes. The [catalog](catalog.md#hooks-and-settings) describes the hook and the Git confirmation rules. Codex does not run a new hook until you trust it in `/hooks`.
 
@@ -40,7 +40,7 @@ The `brain-lsp` plugin gives Claude Code language servers for Go, TypeScript, pr
 
 Run `claude plugin details brain-lsp@skills-dir` to see the four servers. The install warns when `gopls`, `buf`, or `uv` is missing.
 
-OpenCode reads its language servers from dotfiles. Add this block to the OpenCode config, and replace `<brain>` with the output of `brain root`. It runs the same servers as the plugin. It turns off the built-in TypeScript server, which fails on TypeScript 7, and the built-in Python server, `pyright`:
+OpenCode reads its language servers from dotfiles. Add this block to the OpenCode config, and replace `<brain>` with `~/.local/share/agent-brain/current`, or with the path of your checkout in a git checkout. It runs the same servers as the plugin. It turns off the built-in TypeScript server, which fails on TypeScript 7, and the built-in Python server, `pyright`:
 
 ```json
 "lsp": {

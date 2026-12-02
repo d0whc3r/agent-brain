@@ -711,7 +711,7 @@ func (in *installer) writeReceipt() error {
 		return nil
 	}
 	items, removed, err := WriteReceipt(in.root, ReceiptOptions{
-		Home: in.home, BinDir: in.binDir, Targets: in.targets, Claude: hasTool("claude"),
+		Home: in.home, BinDir: in.binDir, Targets: in.targets, Claude: hasTool("claude"), Args: in.rerunArgs(),
 	})
 	for _, item := range removed {
 		in.u.change("removed", item.Type, item.Where, 1)
@@ -721,6 +721,27 @@ func (in *installer) writeReceipt() error {
 	}
 	in.u.pass(fmt.Sprintf("%d items in %s", len(items), ReceiptPath(in.home)))
 	return nil
+}
+
+// rerunArgs lists the options that brain update passes to the next install. --home-repo is
+// left out: it fills only an empty home, and its URL can hold a token.
+func (in *installer) rerunArgs() []string {
+	var args []string
+	if in.homeDir != "" {
+		args = append(args, "--home", in.homeDir)
+	}
+	flags := []struct {
+		on   bool
+		name string
+	}{
+		{in.noGitGuard, "--no-git-guard"}, {in.noCodex, "--no-codex"}, {in.noAgy, "--no-agy"}, {in.noLSP, "--no-lsp"},
+	}
+	for _, f := range flags {
+		if f.on {
+			args = append(args, f.name)
+		}
+	}
+	return args
 }
 
 // brainOut runs the brain binary of root, not the brain command link, because that link can

@@ -22,11 +22,12 @@ import (
 	"github.com/d0whc3r/agent-brain/internal/cli"
 	"github.com/d0whc3r/agent-brain/internal/flows"
 	"github.com/d0whc3r/agent-brain/internal/gitx"
+	"github.com/d0whc3r/agent-brain/internal/install"
 	"github.com/d0whc3r/agent-brain/internal/paths"
 )
 
 const (
-	latestURL    = "https://api.github.com/repos/d0whc3r/agent-brain/releases/latest"
+	releasesURL  = "https://api.github.com/repos/d0whc3r/agent-brain/releases?per_page=20"
 	fetchTimeout = 60 * time.Second
 	// maxDownload bounds an asset, so a wrong URL cannot fill the disk.
 	maxDownload = 256 << 20
@@ -35,9 +36,11 @@ const (
 var httpClient = &http.Client{Timeout: 5 * time.Minute}
 
 type release struct {
-	TagName string `json:"tag_name"`
-	Body    string `json:"body"`
-	Assets  []struct {
+	TagName    string `json:"tag_name"`
+	Body       string `json:"body"`
+	Draft      bool   `json:"draft"`
+	Prerelease bool   `json:"prerelease"`
+	Assets     []struct {
 		Name string `json:"name"`
 		URL  string `json:"browser_download_url"`
 	} `json:"assets"`
@@ -66,16 +69,23 @@ func RunUpdate(args []string, stdout, stderr io.Writer) (int, error) {
 func updateRelease(apply bool, stdout, stderr io.Writer) (int, error) {
 	url := os.Getenv("BRAIN_RELEASES_URL")
 	if url == "" {
-		url = latestURL
+		url = releasesURL
 	}
-	var rel release
-	if err := getJSON(url, &rel); err != nil {
+	var rels []release
+	if err := getJSON(url, &rels); err != nil {
 		return 2, fmt.Errorf("brain update: %w", err)
 	}
-	latest := strings.TrimPrefix(rel.TagName, "v")
-	if latest == "" {
-		return 2, errors.New("brain update: the latest release has no tag")
+	rel, ok := newestWithAssets(rels)
+	if !ok {
+		msg := fmt.Sprintf("no brain release has a binary for %s/%s yet", runtime.GOOS, runtime.GOARCH)
+		if apply {
+			fmt.Fprintf(stderr, "brain update: %s\n", msg)
+			return 1, nil
+		}
+		fmt.Fprintf(stdout, "current %s, %s\n", buildinfo.Version, msg)
+		return 0, nil
 	}
+	latest := strings.TrimPrefix(rel.TagName, "v")
 	fmt.Fprintf(stdout, "current %s, latest %s\n", buildinfo.Version, latest)
 	if line := headline(rel.Body); line != "" {
 		fmt.Fprintf(stdout, "notes: %s\n", line)
@@ -96,6 +106,25 @@ func updateRelease(apply bool, stdout, stderr io.Writer) (int, error) {
 	return runInstall(filepath.Join(base, "releases", latest, "brain"), stdout, stderr)
 }
 
+// newestWithAssets picks the first published release with the archive of this platform and
+// checksums.txt. release-please publishes a release before GoReleaser uploads its assets.
+func newestWithAssets(rels []release) (release, bool) {
+	for _, rel := range rels {
+		if rel.Draft || rel.Prerelease || rel.TagName == "" {
+			continue
+		}
+		name := archiveName(strings.TrimPrefix(rel.TagName, "v"))
+		if assetURL(rel, name) != "" && assetURL(rel, "checksums.txt") != "" {
+			return rel, true
+		}
+	}
+	return release{}, false
+}
+
+func archiveName(version string) string {
+	return fmt.Sprintf("agent-brain_%s_%s_%s.tar.gz", version, runtime.GOOS, runtime.GOARCH)
+}
+
 // headline is the first line of the release notes with its Markdown heading marks cut.
 func headline(body string) string {
 	for line := range strings.Lines(body) {
@@ -109,7 +138,7 @@ func headline(body string) string {
 // installRelease verifies the archive of this platform against checksums.txt, extracts it into
 // releases/<version>, points the current link at it, and keeps only it and the previous release.
 func installRelease(base string, rel release, version string) error {
-	name := fmt.Sprintf("agent-brain_%s_%s_%s.tar.gz", version, runtime.GOOS, runtime.GOARCH)
+	name := archiveName(version)
 	archiveURL, sumsURL := assetURL(rel, name), assetURL(rel, "checksums.txt")
 	if archiveURL == "" || sumsURL == "" {
 		return fmt.Errorf("release %s has no %s or checksums.txt", rel.TagName, name)
@@ -308,12 +337,24 @@ func pruneReleases(releases, keep, previous string) error {
 	return nil
 }
 
-// runInstall runs the install of the new release with the streams of this process. The
-// receipt records no install flags, so the install runs with its defaults.
+// runInstall runs the install of the new release with the streams of this process, and with
+// the install options that the receipt recorded.
 func runInstall(brain string, stdout, stderr io.Writer) (int, error) {
-	cmd := exec.Command(brain, "install")
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return 2, err
+	}
+	r, err := install.ReadReceipt(install.ReceiptPath(home))
+	if err != nil {
+		return 2, fmt.Errorf("brain update: %w", err)
+	}
+	args := []string{"install"}
+	if r != nil {
+		args = append(args, r.Options...)
+	}
+	cmd := exec.Command(brain, args...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, stdout, stderr
-	err := cmd.Run()
+	err = cmd.Run()
 	var exit *exec.ExitError
 	if errors.As(err, &exit) {
 		fmt.Fprintf(stderr, "brain update: the install failed with exit %d\n", exit.ExitCode())
@@ -349,7 +390,7 @@ func getJSON(url string, v any) error {
 		return err
 	}
 	defer body.Close()
-	return json.NewDecoder(io.LimitReader(body, 1<<20)).Decode(v)
+	return json.NewDecoder(io.LimitReader(body, 8<<20)).Decode(v)
 }
 
 // updateCheckout fetches origin and reports how the checkout at root stands against the default

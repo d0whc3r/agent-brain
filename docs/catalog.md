@@ -264,7 +264,7 @@ Updates and deletes keep the Markdown body and additional Obsidian metadata. If 
 | --- | --- |
 | `brain install [--dry-run] [--home DIR] [--home-repo URL] [--no-git-guard] [--no-codex] [--no-agy] [--no-lsp]` | Install or update the whole setup |
 | `brain uninstall [--dry-run] [--remove-backups]` | Remove the setup. Keeps the brain files, the brain home, and the Chrome profile |
-| `brain update [--apply]` | Show the current version and the latest release. With `--apply`, download and verify the latest release, switch `current` to it, keep the previous release, and run `brain install`. In a git checkout, `--apply` runs `git pull --ff-only`, and you build and install the brain |
+| `brain update [--apply]` | Show the current version and the latest release. With `--apply`, download and verify the latest release, switch `current` to it, keep the previous release, and run `brain install` again with the install options of the last install. In a git checkout, `--apply` runs `git pull --ff-only`, and you build and install the brain |
 | `brain hook session-start [--format agy]` | Print the premises and the flows for the session hook |
 | `brain chrome-mcp` | Start the Chrome MCP server with the Chrome profile of the brain |
 
@@ -279,7 +279,7 @@ Updates and deletes keep the Markdown body and additional Obsidian metadata. If 
 | Engram | `mem_save`, `mem_search`, and more | The session log. `brain-harvest` reads it. The markdown notes stay the source for rules. |
 | Atlassian | Jira and Confluence | No flow uses it now. |
 
-The install registers `brain-premises` and `chrome-devtools` in Claude Code and Codex from `mcp/snippets/`. OpenCode reads them from dotfiles. The install does not register the optional Obsidian MCP. [Its setup notes](../mcp/snippets/obsidian.md) describe the manual setup.
+The install registers `brain-premises` (`brain mcp`) and `chrome-devtools` (`brain chrome-mcp`) in Claude Code and Codex, with the path of `~/.local/bin/brain`. OpenCode reads them from dotfiles: [the snippet files](../mcp/snippets/) show the same servers for that manual setup. The install does not register the optional Obsidian MCP. [Its setup notes](../mcp/snippets/obsidian.md) describe the manual setup.
 
 ## Hooks and settings
 
@@ -287,7 +287,7 @@ The install registers `brain-premises` and `chrome-devtools` in Claude Code and 
 | --- | --- |
 | Git confirmation rules in `~/.claude/settings.json` | Commit, push, hard reset, clean, forced branch delete, and `brain home sync` ask before they run, so the premises about commit and push hold even when the model misses them. The install adds the rules and the uninstall removes them. |
 | Deny rule `mcp__plugin_ecc_chrome-devtools` in `~/.claude/settings.json` | Claude Code refuses the tools of the ecc plugin server `chrome-devtools`, so a UI check uses the user server with the Chrome profile and the screenshot folder of the scope. The install adds the rule and the uninstall removes it. |
-| Session premises hook | The install writes it for Claude Code, Codex, and OpenCode from [hooks/catalog.json](../hooks/catalog.json). In any git repo, it prints the scope, the premises of that scope, the three best flows, the browser server and the screenshot folder of the scope, and each invalid premise file that it did not apply. It skips the pull-request lookup, and it starts `git pull --ff-only` of the brain home without a wait, so it stays fast. In a git checkout of the brain repo, it also says when the checkout is behind origin, by the refs of the last fetch, and asks you to run `brain update --apply`. Codex skips a new hook until you trust it in `/hooks`. |
+| Session premises hook | The install writes it for Claude Code, Codex, OpenCode, and agy from [hooks/catalog.json](../hooks/catalog.json). In any git repo, it prints the scope, the premises of that scope, the three best flows, the browser server and the screenshot folder of the scope, and each invalid premise file that it did not apply. It skips the pull-request lookup, and it starts `git pull --ff-only` of the brain home without a wait, so it stays fast. In a git checkout of the brain repo, it also says when the checkout is behind origin, by the refs of the last fetch, and asks you to run `brain update --apply`. Codex skips a new hook until you trust it in `/hooks`. |
 | `.claude/settings.json` in this repo | Allows the read-only premise commands and the tests. Asks before `git commit`, `git push`, and a premise delete. |
 
 ## Files and notes

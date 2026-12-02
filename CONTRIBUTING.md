@@ -4,7 +4,7 @@ Set up the Go toolchain, run the checks before a commit, and pick the commit typ
 
 ## Setup
 
-You need git, Go at the version in `go.mod`, Node, and pnpm. pnpm runs only the format and doc checks.
+You need git, Go at the version in `go.mod`, Node, and pnpm. pnpm runs the checks of the `check` script.
 
 ```bash
 git clone https://github.com/d0whc3r/agent-brain.git
@@ -27,13 +27,13 @@ go test ./...
 pnpm run check
 ```
 
-`go test ./...` tests the `brain` binary. `pnpm run check` runs the format and doc checks of the `check` script in `package.json`. `pnpm run fmt` formats the Markdown, with one line per paragraph. `.editorconfig` sets the indent, the line ending, and the line width for editors and for oxfmt. [AGENTS.md](AGENTS.md) holds the repo rules.
+`go test ./...` tests the `brain` binary. `pnpm run check` runs the `check` script of `package.json`: `gofmt`, `go vet`, the Go tests, the brain self-checks (`brain mcp check`, `brain premise check`, and `brain skills check`), `oxfmt`, and the doc scripts in `scripts/`. `pnpm run fmt` formats the Markdown, with one line per paragraph. `.editorconfig` sets the indent, the line ending, and the line width for editors and for oxfmt. [AGENTS.md](AGENTS.md) holds the repo rules.
 
 ## Releases
 
-The version in `package.json` follows [semver](https://semver.org). The release build writes it into the `brain` binary, and the `brain-premises` server reports it as `<version>+<commit>`.
+The version is the git tag `v<version>`, and it follows [semver](https://semver.org). GoReleaser writes it from the tag into the `brain` binary, and the `brain-premises` server reports it as `<version>+<commit>`.
 
-[release-please](https://github.com/googleapis/release-please) reads the Conventional Commits on `master`. On each push, it opens or updates a release pull request. That pull request sets the next version in `package.json` and `.release-please-manifest.json`, and adds the changes to `CHANGELOG.md`. Merge it to tag the release as `v<version>` and to publish a GitHub release. GoReleaser then adds an archive for each OS and arch, `agent-brain_<version>_<os>_<arch>.tar.gz`, and `checksums.txt` to that release. The installer and `brain update` download these archives.
+[release-please](https://github.com/googleapis/release-please) reads the Conventional Commits on `master`. On each push, it opens or updates a release pull request. That pull request sets the next version in `.release-please-manifest.json`, and adds the changes to `CHANGELOG.md`. Merge it to tag the release as `v<version>` and to publish a GitHub release. GoReleaser then adds an archive for each OS and arch, `agent-brain_<version>_<os>_<arch>.tar.gz`, and `checksums.txt` to that release. The installer and `brain update` download these archives.
 
 The tool contract of the MCP server is the public API. Pick the commit type from this table:
 

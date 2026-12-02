@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -198,25 +199,78 @@ func TestGetPassesOptionsToTheInstall(t *testing.T) {
 	}
 }
 
-func TestGetReadsTheGitHubRelease(t *testing.T) {
-	b := newBox(t)
+// serveReleases serves list, with $SRV as the server URL, at /releases, and the files of dist
+// at /dl/. It returns the env that points get.sh at the list.
+func (b *box) serveReleases(t *testing.T, list string) []string {
+	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/latest" {
-			fmt.Fprintf(w, `{"tag_name": "v%s", "assets": [{"name": "checksums.txt", "browser_download_url": "http://%s/dl/checksums.txt"}, {"name": "%s", "browser_download_url": "http://%s/dl/%s"}]}`,
-				version, r.Host, archiveName(), r.Host, archiveName())
+		if r.URL.Path == "/releases" {
+			io.WriteString(w, strings.ReplaceAll(list, "$SRV", "http://"+r.Host))
 			return
 		}
 		http.ServeFile(w, r, filepath.Join(b.dist, filepath.Base(r.URL.Path)))
 	}))
-	defer srv.Close()
+	t.Cleanup(srv.Close)
+	return []string{"BRAIN_DOWNLOAD_URL=", "BRAIN_RELEASES_URL=" + srv.URL + "/releases"}
+}
 
-	out := b.run(t, []string{"--yes"}, nil, "BRAIN_DOWNLOAD_URL=", "BRAIN_RELEASES_URL="+srv.URL+"/latest")
+// release is one pretty-printed release object of the GitHub API, with the assets first.
+func release(tag, assets string) string {
+	return `  {
+    "assets": [` + assets + `],
+    "tag_name": "` + tag + `",
+    "draft": false,
+    "prerelease": false,
+    "author": {"login": "bot"},
+    "body": "notes with } and { and \"tag_name\": \"v0.0.1\""
+  }`
+}
+
+func asset(name string) string {
+	return `
+      {"name": "` + name + `", "uploader": {"login": "bot"}, "browser_download_url": "$SRV/dl/` + name + `"}`
+}
+
+func TestGetReadsTheGitHubRelease(t *testing.T) {
+	b := newBox(t)
+	env := b.serveReleases(t, "[\n"+release("v"+version, asset("checksums.txt")+","+asset(archiveName()))+"\n]\n")
+
+	out := b.run(t, []string{"--yes"}, nil, env...)
 
 	if out.code != 0 {
 		t.Fatalf("exit %d: %s", out.code, out.stderr)
 	}
 	if got := b.installCalls(t); !slices.Equal(got, []string{"install"}) {
 		t.Errorf("install calls: %q", got)
+	}
+}
+
+func TestGetSkipsAReleaseWithoutAssets(t *testing.T) {
+	b := newBox(t)
+	env := b.serveReleases(t, "[\n"+release("v9.9.9", "")+",\n"+release("v"+version, asset(archiveName())+","+asset("checksums.txt"))+"\n]\n")
+
+	out := b.run(t, []string{"--yes"}, nil, env...)
+
+	if out.code != 0 || !strings.Contains(out.stdout, "Downloading the agent brain "+version+" ") {
+		t.Fatalf("exit %d: %s %s", out.code, out.stdout, out.stderr)
+	}
+	if got := b.installCalls(t); !slices.Equal(got, []string{"install"}) {
+		t.Errorf("install calls: %q", got)
+	}
+}
+
+func TestGetStopsWhenNoReleaseHasAssets(t *testing.T) {
+	b := newBox(t)
+	env := b.serveReleases(t, "[\n"+release("v9.9.9", "")+",\n"+release("v"+version, asset("checksums.txt"))+"\n]\n")
+
+	out := b.run(t, []string{"--yes"}, nil, env...)
+
+	want := fmt.Sprintf("✗ No brain release has a binary for %s/%s yet. See https://github.com/d0whc3r/agent-brain/releases\n", runtime.GOOS, runtime.GOARCH)
+	if out.code != 1 || !strings.HasSuffix(out.stderr, want) {
+		t.Errorf("exit %d, stderr: %q", out.code, out.stderr)
+	}
+	if _, err := os.Stat(b.log); err == nil {
+		t.Error("brain install ran")
 	}
 }
 

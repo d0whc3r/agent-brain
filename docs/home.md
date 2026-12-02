@@ -69,7 +69,7 @@ Run `brain home sync` after a change, or ask the agent to sync the brain. Claude
 3. It pushes them.
 4. It checks the premises, as `brain premise check` does.
 
-The session hook of Claude Code, Codex, and OpenCode starts `git pull --ff-only` of the home at the start of each session, and does not wait for it. When both machines have new commits, that pull changes nothing, and `brain home sync` rebases them.
+The session hook of Claude Code, Codex, OpenCode, and agy starts `git pull --ff-only` of the home at the start of each session, and does not wait for it. When both machines have new commits, that pull changes nothing, and `brain home sync` rebases them.
 
 `brain accept-skill` commits its own change. `brain home sync` commits every other change in the home layout. These actions write to the home:
 
@@ -103,7 +103,7 @@ brain update
 brain update --apply
 ```
 
-`brain update` prints the current version and the latest release, and changes no file. `brain update --apply` downloads the release archive for your system, checks its sha256, and unpacks it to `~/.local/share/agent-brain/releases/<version>`. Then it switches the `current` link to it, keeps the previous release, and runs `brain install`. Restart the MCP servers after the update, with `/mcp` in Claude Code.
+`brain update` prints the current version and the latest release, and changes no file. `brain update --apply` downloads the release archive for your system, checks its sha256, and unpacks it to `~/.local/share/agent-brain/releases/<version>`. Then it switches the `current` link to it, keeps the previous release, and runs `brain install` again with the install options of your last install. The update uses the newest release that has the archive for your system and `checksums.txt`, and skips a newer release without them. Restart the MCP servers after the update, with `/mcp` in Claude Code.
 
 In a git checkout of the brain repo, `brain update --apply` runs `git pull --ff-only` instead. It refuses a dirty tree, another branch, or a diverged branch. Then build and install the brain with `go build -o brain ./cmd/brain` and `./brain install`.
 
@@ -114,6 +114,10 @@ The install does three things for the home:
 - It tells you when the release adds starter premises. `brain home starters` lists them, and `brain home starters --apply` adds them as candidates. A starter premise that you removed never comes back.
 
 When the install changed the home, run `brain home sync`. A release that changes the format of the home has a `BREAKING CHANGE` note in `CHANGELOG.md`, with the steps to follow.
+
+### Upgrade from the Node version
+
+The `brain update --apply` of the Node version fails, because it calls `scripts/install.sh`, which is gone. Run [the curl installer](getting-started.md#2-install-once) once instead. It replaces the links and the hooks of the Node checkout, and it removes the Codex trust of the old hook. Then you can remove the old checkout folder: `~/.local/share/agent-brain/repo` for a curl install of the Node version, or your own clone. In Codex, trust the new hook once in `/hooks`.
 
 ## Share a premise with every user
 

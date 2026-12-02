@@ -17,14 +17,15 @@
 # answers from the terminal, so it works through curl | bash.
 #
 # Environment:
-#   BRAIN_RELEASES_URL  the GitHub API URL of the release
-#                       (default: https://api.github.com/repos/d0whc3r/agent-brain/releases/latest)
+#   BRAIN_RELEASES_URL  the GitHub API URL of the release list. The script takes the newest
+#                       release that has the archive for this OS and arch and checksums.txt
+#                       (default: https://api.github.com/repos/d0whc3r/agent-brain/releases?per_page=20)
 #   BRAIN_DOWNLOAD_URL  a folder URL that holds the archive and checksums.txt, used instead of
 #                       BRAIN_RELEASES_URL, such as file:///path/to/dist
 #   BRAIN_TTY           the file to read answers from (default: /dev/tty)
 set -euo pipefail
 
-releases_url="${BRAIN_RELEASES_URL:-https://api.github.com/repos/d0whc3r/agent-brain/releases/latest}"
+releases_url="${BRAIN_RELEASES_URL:-https://api.github.com/repos/d0whc3r/agent-brain/releases?per_page=20}"
 yes=0
 home_dir=''
 home_repo=''
@@ -104,6 +105,48 @@ case "$(uname -m)" in
   *) fail "unsupported CPU: $(uname -m). The brain runs on amd64 and arm64." ;;
 esac
 
+# pick_release prints the tag, the archive URL, and the checksums.txt URL of the first release
+# in the GitHub JSON list $1 that is not a draft or a prerelease and has both assets.
+# release-please publishes a release before GoReleaser uploads its assets. The parser skips
+# strings, so a brace in the release notes does not end a release.
+pick_release() {
+  awk -v os="$os" -v arch="$arch" '
+    function value(v) {
+      if (depth == 1 && key[1] == "tag_name") { tag = v }
+      if (depth == 1 && (key[1] == "draft" || key[1] == "prerelease") && v == "true") { skip = 1 }
+      if (depth == 2 && key[2] == "browser_download_url") { urls[++n] = v }
+      colon = 0
+    }
+    function done(   name, i, archive, sums) {
+      name = "agent-brain_" substr(tag, tag ~ /^v/ ? 2 : 1) "_" os "_" arch ".tar.gz"
+      for (i = 1; i <= n; i++) {
+        if (substr(urls[i], length(urls[i]) - length(name)) == "/" name) { archive = urls[i] }
+        if (urls[i] ~ /\/checksums\.txt$/) { sums = urls[i] }
+      }
+      if (!skip && tag != "" && archive != "" && sums != "") { print tag, archive, sums; exit }
+      tag = ""; skip = 0; n = 0
+    }
+    {
+      for (i = 1; i <= length($0); i++) {
+        c = substr($0, i, 1)
+        if (instr) {
+          if (c == "\\") { s = s substr($0, i, 2); i++ }
+          else if (c == "\"") { instr = 0; if (colon) { value(s) } else { last = s } }
+          else { s = s c }
+          continue
+        }
+        if (c ~ /[a-z0-9.-]/) { word = word c; continue }
+        if (word != "") { if (colon) { value(word) }; word = "" }
+        if (c == "\"") { instr = 1; s = "" }
+        else if (c == ":") { key[depth] = last; colon = 1 }
+        else if (c == "{") { depth++; colon = 0 }
+        else if (c == "[") { colon = 0 }
+        else if (c == "}") { if (depth == 1) { done() }; depth-- }
+      }
+    }
+  ' "$1"
+}
+
 # curl | bash gives the script to bash on stdin, so the answers come from the terminal.
 if [ "$yes" -eq 0 ]; then
   exec 3<"${BRAIN_TTY:-/dev/tty}" ||
@@ -122,17 +165,11 @@ if [ -n "${BRAIN_DOWNLOAD_URL:-}" ]; then
   [ -n "$name" ] || fail "$sums_url names no archive for ${os}_${arch}"
   archive_url="$base/$name"
 else
-  curl -fsSL "$releases_url" -o "$tmp/release.json" || fail "cannot read the release from $releases_url"
-  tag="$(sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' "$tmp/release.json" | head -n 1)"
-  [ -n "$tag" ] || fail "the release at $releases_url has no tag"
+  curl -fsSL "$releases_url" -o "$tmp/releases.json" || fail "cannot read the releases from $releases_url"
+  read -r tag archive_url sums_url < <(pick_release "$tmp/releases.json") || true
+  [ -n "${tag:-}" ] ||
+    fail "No brain release has a binary for $os/$arch yet. See https://github.com/d0whc3r/agent-brain/releases"
   name="agent-brain_${tag#v}_${os}_${arch}.tar.gz"
-  # asset prints the download URL of the release asset named $1.
-  asset() { grep -o "\"browser_download_url\": *\"[^\"]*/$1\"" "$tmp/release.json" | sed 's/.*"\([^"]*\)"$/\1/' | head -n 1 || true; }
-  archive_url="$(asset "$name")"
-  sums_url="$(asset checksums.txt)"
-  if [ -z "$archive_url" ] || [ -z "$sums_url" ]; then
-    fail "release $tag has no $name or checksums.txt"
-  fi
   curl -fsSL "$sums_url" -o "$tmp/checksums.txt" || fail "cannot download $sums_url"
 fi
 version="${name#agent-brain_}"

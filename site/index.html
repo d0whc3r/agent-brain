@@ -74,7 +74,8 @@
               ><span class="dim">Brain: repo orders-api, scope work.</span>
 <span class="dim">…</span>
 <mark>- [always] New RPCs go in orders-service, not orders-api. (rpc-in-orders-service, scope work)</mark><span class="dim">…</span>
-Flows that match this repo state: grill-plan, review-branch.</pre>
+Flows that match this repo state: prepare-pr, self-review, split-branch. The brain-next skill runs them.
+<span class="dim">…</span></pre>
             </figure>
           </div>
         </div>
@@ -260,17 +261,18 @@ Flows that match this repo state: grill-plan, review-branch.</pre>
                   <pre
                     tabindex="0"
                   ><span class="dim">$</span> brain premise add "New RPCs go in orders-service, not orders-api." \
-    --strength always --scope work --repo orders-api
+    --id rpc-in-orders-service --strength always --scope work --repo orders-api
 rpc-in-orders-service
 <span class="dim">$</span> cat memory/premises/rpc-in-orders-service.md
 <span class="dim">---</span>
 <span class="tok">id:</span> rpc-in-orders-service
 <span class="tok">text:</span> New RPCs go in orders-service, not orders-api.
 <span class="tok">strength:</span> always
-<span class="tok">scope:</span> "work"
+<span class="tok">scope:</span> work
 <span class="tok">repos:</span>
   - orders-api
 <span class="tok">status:</span> active
+<span class="tok">source:</span> ""
 <span class="dim">---</span></pre>
                 </figure>
               </section>
@@ -297,7 +299,12 @@ rpc-in-orders-service
 <span class="dim">---</span>
 <span class="tok">id:</span> go-error-wrapping
 <span class="tok">text:</span> Wrap a Go error with the call that failed.
+<span class="tok">strength:</span> always
+<span class="tok">scope:</span> work
+<span class="tok">repos:</span>
+  - orders-api
 <span class="tok">status:</span> candidate
+<span class="tok">source:</span> ""
 <span class="tok">seen:</span>
   - 2026-11-30 orders-api correction
   - 2026-12-02 orders-api correction
@@ -313,13 +320,15 @@ rpc-in-orders-service
                   <figcaption><strong>brain next</strong><span>feat/refund-rpc</span></figcaption>
                   <pre tabindex="0"><span class="dim">$</span> brain next
 <span class="dim">repo orders-api, scope work, branch feat/refund-rpc, ahead 0,
-behind 0, clean, pr none, worktrees 1</span>
+behind 0, clean, pr none, worktrees 1
+kinds: -; 1 active premises</span>
 1. prepare-pr: Run the checks and draft the PR for a clean
    feature branch with no PR.
 2. self-review: Review your own branch in a fresh context
    before you open the PR.
 3. split-branch: Split a big branch into several worktrees,
-   each a reviewable PR, after a detailed plan.</pre>
+   each a reviewable PR, after a detailed plan.
+<span class="dim">…</span></pre>
                 </figure>
               </section>
               <section class="pane" role="tabpanel" id="p-dod" aria-labelledby="t-dod" hidden>

@@ -55,9 +55,16 @@ func write(root, home string, args []string, stdout io.Writer) (int, error) {
 	if f.Str("bin-dir") == "" {
 		return 1, cli.Usage("installed write needs --bin-dir DIR")
 	}
-	items, removed, err := install.WriteReceipt(root, install.ReceiptOptions{
-		Home: home, BinDir: f.Str("bin-dir"), Targets: f.List("target"), Claude: f.Bool("claude"),
-	})
+	old, err := install.ReadReceipt(install.ReceiptPath(home))
+	if err != nil {
+		return 2, err
+	}
+	o := install.ReceiptOptions{Home: home, BinDir: f.Str("bin-dir"), Targets: f.List("target"), Claude: f.Bool("claude")}
+	// installed write takes no install options, so it keeps the ones the last install recorded.
+	if old != nil {
+		o.Args = old.Options
+	}
+	items, removed, err := install.WriteReceipt(root, o)
 	printRemoved(stdout, removed)
 	if err != nil {
 		return 2, err
@@ -82,6 +89,9 @@ func show(home string, stdout, stderr io.Writer) (int, error) {
 		return 1, nil
 	}
 	fmt.Fprintf(stdout, "root\t%s\n", r.Root)
+	if len(r.Options) > 0 {
+		fmt.Fprintf(stdout, "options\t%s\n", strings.Join(r.Options, "\t"))
+	}
 	for _, i := range r.Items {
 		fmt.Fprintf(stdout, "%s\t%s\t%s\n", i.Type, i.Name, i.Where)
 	}

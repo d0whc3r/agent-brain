@@ -14,7 +14,8 @@ import (
 // The receipt lists what install put on disk, so a later install or uninstall can name an item
 // that the new version dropped, even when its link is already gone. Each line is type, name,
 // then a path or a tool, split by one tab. The first line is root, the brain root, and the
-// version that wrote the receipt.
+// version that wrote the receipt. An options line after it holds the install options that
+// brain update passes to the next install, one argument in each field.
 
 // Item is one line of the receipt.
 type Item struct {
@@ -24,17 +25,19 @@ type Item struct {
 // Receipt is the parsed receipt.
 type Receipt struct {
 	Root, Version string
+	Options       []string
 	Items         []Item
 }
 
 // ReceiptOptions name the places that Collect reads. Targets are the skill link folders.
-// Claude adds the MCP servers of Claude Code.
+// Claude adds the MCP servers of Claude Code. Args are the install options to record.
 type ReceiptOptions struct {
 	Home    string
 	BinDir  string
 	Targets []string
 	Claude  bool
 	DryRun  bool
+	Args    []string
 }
 
 var linkTypes = []string{"skills", "agents", "bin", "plugin"}
@@ -61,15 +64,23 @@ func ParseReceipt(text string) Receipt {
 	}
 	r := Receipt{Root: head[1], Version: head[2]}
 	for _, l := range lines[1:] {
-		f := append(strings.Split(l, "\t"), "", "")
+		f := strings.Split(l, "\t")
+		if f[0] == "options" {
+			r.Options = f[1:]
+			continue
+		}
+		f = append(f, "", "")
 		r.Items = append(r.Items, Item{f[0], f[1], f[2]})
 	}
 	return r
 }
 
-func formatReceipt(root string, items []Item, version string) string {
+func formatReceipt(root string, items []Item, version string, args []string) string {
 	var b strings.Builder
 	b.WriteString("root\t" + root + "\t" + version + "\n")
+	if len(args) > 0 {
+		b.WriteString("options\t" + strings.Join(args, "\t") + "\n")
+	}
 	for _, i := range items {
 		b.WriteString(i.Type + "\t" + i.Name + "\t" + i.Where + "\n")
 	}
@@ -267,7 +278,7 @@ func WriteReceipt(root string, o ReceiptOptions) (items, removed []Item, err err
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, removed, err
 	}
-	return items, removed, os.WriteFile(path, []byte(formatReceipt(root, items, buildinfo.Version)), 0o600)
+	return items, removed, os.WriteFile(path, []byte(formatReceipt(root, items, buildinfo.Version, o.Args)), 0o600)
 }
 
 // RemoveReceipt removes each link in the receipt that points into root, and deletes the

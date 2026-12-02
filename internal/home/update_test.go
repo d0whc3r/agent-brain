@@ -59,9 +59,10 @@ func goodArchive(t *testing.T) []byte {
 	})
 }
 
-// serveRelease serves version as the latest release with archive and a checksums.txt, which
-// holds sum, or the sha256 of archive when sum is "".
-func serveRelease(t *testing.T, version string, archive []byte, sum string) {
+// serveRelease serves a release list: a release for each bare version with no assets, then
+// version with archive and a checksums.txt, which holds sum, or the sha256 of archive when sum
+// is "". An empty version adds no release with assets.
+func serveRelease(t *testing.T, version string, archive []byte, sum string, bare ...string) {
 	t.Helper()
 	name := fmt.Sprintf("agent-brain_%s_%s_%s.tar.gz", version, runtime.GOOS, runtime.GOARCH)
 	if sum == "" {
@@ -71,8 +72,12 @@ func serveRelease(t *testing.T, version string, archive []byte, sum string) {
 	mux := http.NewServeMux()
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
-	mux.HandleFunc("/latest", func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]any{
+	var rels []map[string]any
+	for _, v := range bare {
+		rels = append(rels, map[string]any{"tag_name": "v" + v, "body": "## Pending\n", "assets": []any{}})
+	}
+	if version != "" {
+		rels = append(rels, map[string]any{
 			"tag_name": "v" + version,
 			"body":     "## Faster sync\n\nDetails.\n",
 			"assets": []map[string]string{
@@ -80,12 +85,15 @@ func serveRelease(t *testing.T, version string, archive []byte, sum string) {
 				{"name": "checksums.txt", "browser_download_url": srv.URL + "/sums"},
 			},
 		})
+	}
+	mux.HandleFunc("/releases", func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(rels)
 	})
 	mux.HandleFunc("/archive", func(w http.ResponseWriter, r *http.Request) { w.Write(archive) })
 	mux.HandleFunc("/sums", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "%s  other.tar.gz\n%s  %s\n", strings.Repeat("0", 64), sum, name)
 	})
-	t.Setenv("BRAIN_RELEASES_URL", srv.URL+"/latest")
+	t.Setenv("BRAIN_RELEASES_URL", srv.URL+"/releases")
 }
 
 // releaseEnv runs the brain from a release root at version, with HOME in a temp dir.
@@ -154,6 +162,59 @@ func TestUpdateInstallsRelease(t *testing.T) {
 	}
 	if read(t, filepath.Join(releases, "1.1.0", "flows", "link.md")) != "flow\n" {
 		t.Fatal("the symlink does not point at the flow")
+	}
+}
+
+func TestUpdateSkipsAReleaseWithoutAssets(t *testing.T) {
+	t.Run("report", func(t *testing.T) {
+		releaseEnv(t, "1.1.0")
+		serveRelease(t, "1.1.0", goodArchive(t), "", "1.2.0")
+
+		code, stdout, _ := invoke(t, RunUpdate)
+
+		if code != 0 || stdout != "current 1.1.0, latest 1.1.0\nnotes: Faster sync\nup to date with 1.1.0\n" {
+			t.Fatalf("code %d stdout %q", code, stdout)
+		}
+	})
+	t.Run("apply", func(t *testing.T) {
+		base := releaseEnv(t, "1.0.0")
+		serveRelease(t, "1.1.0", goodArchive(t), "", "1.2.0")
+
+		code, stdout, stderr := invoke(t, RunUpdate, "--apply")
+
+		if code != 0 || !strings.HasSuffix(stdout, "switched to 1.1.0\nnew brain install\n") {
+			t.Fatalf("code %d stdout %q stderr %q", code, stdout, stderr)
+		}
+		if link, _ := os.Readlink(filepath.Join(base, "current")); link != filepath.Join("releases", "1.1.0") {
+			t.Fatalf("current -> %q", link)
+		}
+	})
+}
+
+func TestUpdateWhenNoReleaseHasAssets(t *testing.T) {
+	want := fmt.Sprintf("no brain release has a binary for %s/%s yet", runtime.GOOS, runtime.GOARCH)
+	base := releaseEnv(t, "1.0.0")
+	serveRelease(t, "", nil, "", "1.2.0", "1.1.0")
+
+	code, stdout, _ := invoke(t, RunUpdate)
+	if code != 0 || stdout != "current 1.0.0, "+want+"\n" {
+		t.Fatalf("report: code %d stdout %q", code, stdout)
+	}
+	code, _, stderr := invoke(t, RunUpdate, "--apply")
+	if code != 1 || stderr != "brain update: "+want+"\n" || exists(base) {
+		t.Fatalf("apply: code %d stderr %q", code, stderr)
+	}
+}
+
+func TestUpdateReusesInstallOptions(t *testing.T) {
+	base := releaseEnv(t, "1.0.0")
+	put(t, base, map[string]string{"installed.txt": "root\t/r\t1.0.0\noptions\t--home\t/my home\t--no-lsp\nbin\tbrain\t/b\n"})
+	serveRelease(t, "1.1.0", goodArchive(t), "")
+
+	code, stdout, stderr := invoke(t, RunUpdate, "--apply")
+
+	if code != 0 || !strings.HasSuffix(stdout, "new brain install --home /my home --no-lsp\n") {
+		t.Fatalf("code %d stdout %q stderr %q", code, stdout, stderr)
 	}
 }
 

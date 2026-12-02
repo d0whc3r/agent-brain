@@ -31,7 +31,7 @@ curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash
 
 Add `-s -- --yes` after `bash` to take every default with no question.
 
-The installer unpacks the release to `~/.local/share/agent-brain/releases/<version>`, links `~/.local/bin/brain` to it, and runs `brain install` with your answers. Run `brain install` again at any time. It changes only what differs from the last run.
+The installer unpacks the release to `~/.local/share/agent-brain/releases/<version>`, links `~/.local/share/agent-brain/current` to that release, links `~/.local/bin/brain` to `~/.local/share/agent-brain/current/brain`, and runs `brain install` with your answers. Run `brain install` again at any time. It changes only what differs from the last run.
 
 [Getting started](docs/getting-started.md#2-install-once) lists the install options.
 
@@ -79,9 +79,13 @@ brain update
 brain update --apply
 ```
 
-`brain update` prints the current version and the latest release. It changes no file. `brain update --apply` downloads the latest release, checks its sha256, switches `~/.local/share/agent-brain/current` to it, keeps the previous release, and runs `brain install`. Restart the running MCP servers with `/mcp` in Claude Code after an update.
+`brain update` prints the current version and the latest release. It changes no file. `brain update --apply` downloads the latest release, checks its sha256, switches `~/.local/share/agent-brain/current` to it, keeps the previous release, and runs `brain install` again with the install options of your last install. Restart the running MCP servers with `/mcp` in Claude Code after an update.
 
 The update changes only code. The install prints the changes since your last install, adds the folders of a newer template to your home, and tells you when `brain home starters` has new starter premises for you. Run `brain home sync` when the install changed the home.
+
+### Upgrade from the Node version
+
+The `brain update --apply` of the Node version fails, because it calls `scripts/install.sh`, which is gone. Run the curl installer once instead. It replaces the links and the hooks of the Node checkout, and it removes the Codex trust of the old hook. Then you can remove the old checkout folder: `~/.local/share/agent-brain/repo` for a curl install of the Node version, or your own clone. In Codex, trust the new hook once in `/hooks`.
 
 Before the brain home existed, the repo held your premises. Do not pull such an old checkout: follow [the move steps](docs/home.md#move-from-a-checkout-that-kept-your-data).
 

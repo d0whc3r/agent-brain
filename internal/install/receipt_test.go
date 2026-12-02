@@ -171,7 +171,24 @@ func TestReceiptAfterMoveRemovesDeadLinks(t *testing.T) {
 }
 
 func TestParseReceipt(t *testing.T) {
-	equal(t, ParseReceipt("root\t/r\t1.0.0\nbin\tbrain\t/b\n"), Receipt{"/r", "1.0.0", []Item{{"bin", "brain", "/b"}}})
+	equal(t, ParseReceipt("root\t/r\t1.0.0\nbin\tbrain\t/b\n"), Receipt{Root: "/r", Version: "1.0.0", Items: []Item{{"bin", "brain", "/b"}}})
 	equal(t, ParseReceipt("root\t/r\n"), Receipt{Root: "/r"})
 	equal(t, ParseReceipt("junk\n"), Receipt{})
+}
+
+func TestReceiptKeepsInstallOptions(t *testing.T) {
+	home, root := receiptHome(t)
+	args := []string{"--home", "/my brain/home", "--no-lsp", "--no-git-guard"}
+
+	if _, _, err := WriteReceipt(root, ReceiptOptions{Home: home, BinDir: filepath.Join(home, "bin"), Args: args}); err != nil {
+		t.Fatal(err)
+	}
+
+	match(t, read(t, ReceiptPath(home)), "\noptions\t--home\t/my brain/home\t--no-lsp\t--no-git-guard\n")
+	r, err := ReadReceipt(ReceiptPath(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, r.Options, args)
+	equal(t, ParseReceipt("root\t/r\t1.0.0\nbin\tbrain\t/b\n").Options, []string(nil))
 }
