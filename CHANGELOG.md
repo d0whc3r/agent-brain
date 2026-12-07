@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/d0whc3r/agent-brain/compare/v0.6.1...v0.7.0) (2026-12-07)
+
+
+### Features
+
+* **chrome:** allow Google sign-in flags and per-scope MCP args ([6327789](https://github.com/d0whc3r/agent-brain/commit/6327789d57b7f64dd9dedf3646b5bccfcd65139f))
+
 ## [0.6.1](https://github.com/d0whc3r/agent-brain/compare/v0.6.0...v0.6.1) (2026-12-02)
 
 
