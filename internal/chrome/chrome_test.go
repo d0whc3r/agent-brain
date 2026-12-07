@@ -107,3 +107,45 @@ func TestServeReturnsTheChildCode(t *testing.T) {
 		t.Errorf("code %d, err %v", code, err)
 	}
 }
+
+func TestTemplateStripsAutomationFlagsForSignIn(t *testing.T) {
+	home := homeWithConfig(t)
+	server := mustServer(t, home, "personal", "/u")
+	for _, want := range []string{
+		"--ignore-default-chrome-arg=--enable-automation",
+		"--chrome-arg=--disable-blink-features=AutomationControlled",
+	} {
+		if !slices.Contains(server.Args, want) {
+			t.Errorf("args %v lack %s", server.Args, want)
+		}
+	}
+}
+
+func TestChromeMCPAppendsScopeSpecificArgsOnlyForMatchingScope(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, "mcp"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	raw := `{
+		"command": "npx",
+		"args": ["--user-data-dir=${HOME}/profiles/${SCOPE}"],
+		"scopes": {
+			"work": ["--proxy-server=socks5://localhost:1055", "--chrome-arg=--proxy-bypass-list=local.work"]
+		}
+	}`
+	if err := os.WriteFile(filepath.Join(home, "mcp", "chrome-devtools.json"), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	work := mustServer(t, home, "work", "/u")
+	if !slices.Contains(work.Args, "--proxy-server=socks5://localhost:1055") {
+		t.Errorf("work args %v lack proxy", work.Args)
+	}
+	personal := mustServer(t, home, "personal", "/u")
+	if slices.Contains(personal.Args, "--proxy-server=socks5://localhost:1055") {
+		t.Errorf("personal args %v unexpectedly include work proxy", personal.Args)
+	}
+	fallback := mustServer(t, home, "", "/u")
+	if slices.Contains(fallback.Args, "--proxy-server=socks5://localhost:1055") {
+		t.Errorf("default args %v unexpectedly include work proxy", fallback.Args)
+	}
+}

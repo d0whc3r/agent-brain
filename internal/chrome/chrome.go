@@ -32,6 +32,12 @@ type Server struct {
 	Args    []string `json:"args"`
 }
 
+type configFile struct {
+	Command string              `json:"command"`
+	Args    []string            `json:"args"`
+	Scopes  map[string][]string `json:"scopes,omitempty"`
+}
+
 type missingConfig struct{ path string }
 
 func (e missingConfig) Error() string {
@@ -41,6 +47,8 @@ func (e missingConfig) Error() string {
 func (e missingConfig) Is(target error) bool { return target == fs.ErrNotExist }
 
 // ChromeServer reads the config in home and fills ${HOME} with user, ${BRAIN_HOME}, and ${SCOPE}.
+// When the config defines a scopes entry for the resolved scope, those extra args are appended only
+// for that scope.
 func ChromeServer(home, scopeName, user string) (Server, error) {
 	path := filepath.Join(home, configPath)
 	data, err := os.ReadFile(path)
@@ -50,8 +58,8 @@ func ChromeServer(home, scopeName, user string) (Server, error) {
 	if err != nil {
 		return Server{}, err
 	}
-	var server Server
-	if err := json.Unmarshal(data, &server); err != nil {
+	var cfg configFile
+	if err := json.Unmarshal(data, &cfg); err != nil {
 		return Server{}, err
 	}
 	if scopeName == "" {
@@ -59,11 +67,14 @@ func ChromeServer(home, scopeName, user string) (Server, error) {
 	}
 	// Fill after the parse, so a quote or a backslash in a path cannot break the JSON.
 	fill := strings.NewReplacer("${HOME}", user, "${BRAIN_HOME}", home, "${SCOPE}", scopeName)
-	server.Command = fill.Replace(server.Command)
-	for i, arg := range server.Args {
-		server.Args[i] = fill.Replace(arg)
+	args := make([]string, 0, len(cfg.Args)+len(cfg.Scopes[scopeName]))
+	for _, arg := range cfg.Args {
+		args = append(args, fill.Replace(arg))
 	}
-	return server, nil
+	for _, arg := range cfg.Scopes[scopeName] {
+		args = append(args, fill.Replace(arg))
+	}
+	return Server{Command: fill.Replace(cfg.Command), Args: args}, nil
 }
 
 // ScreenshotDir returns the folder of the --filesystemRoot=DIR flag of the server of scope, or

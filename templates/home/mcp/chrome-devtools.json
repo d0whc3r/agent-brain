@@ -4,6 +4,8 @@
     "-y",
     "chrome-devtools-mcp@latest",
     "--user-data-dir=${HOME}/.local/share/agent-brain/chrome-profiles/${SCOPE}",
+    "--ignore-default-chrome-arg=--enable-automation",
+    "--chrome-arg=--disable-blink-features=AutomationControlled",
     "--no-usage-statistics",
     "--no-performance-crux",
     "--redact-network-headers",
