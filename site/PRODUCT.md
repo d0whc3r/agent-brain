@@ -26,6 +26,8 @@ web
 
 Static HTML and CSS with no build step, in `site/`. A GitHub Actions workflow publishes it to GitHub Pages. Confirmed by the user on 2026-12-02.
 
+Pages: `index.html` (the pitch, the system map, and the install), `use-cases.html` (what to say), `flows.html` (the flows), and `catalog.html` (every command, agent, skill, and integration). The mark is `logo.svg` on light backgrounds and `logo-dark.svg` on dark ones; `favicon.svg` is a copy of `logo.svg`, and `og.png` is the 1280x640 social image.
+
 ## Users
 
 Developers who work with Claude Code, Codex, or OpenCode every day. They correct the agent with the same rules again and again, and they want those rules to persist across sessions, tools, and machines. Their job on the site: understand what agent-brain does, see that it fits their workflow, and install it.
@@ -49,7 +51,7 @@ One rule store that three agent tools read: a CLI and an MCP server share one li
 
 - Commands: `brain premise`, `brain scope`, `brain next`, `brain dod`, `brain home`, `brain update`, `brain worktree`, `brain skills`.
 - Agents: brain-reviewer, brain-split-planner, brain-web-researcher, brain-home-refiner.
-- Requirements: Node 24 or later, pnpm, git, and one of the three agent tools.
+- Requirements: the `brain` binary for macOS or Linux on amd64 or arm64, which the curl installer downloads; git; Node for `npx`; and one of the four agent tools: Claude Code, Codex, OpenCode, or agy.
 - The brain has no telemetry. Network use: git fetch, pull, and push to remotes the user sets; package and skill downloads at install; an optional local decision model at localhost.
 - License: MIT.
 

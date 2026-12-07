@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catalog: everything agent-brain installs</title>
+    <meta
+      name="description"
+      content="The commands, agents, skills, MCP servers, hooks, and integrations of agent-brain, and the files of your brain home."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="agent-brain" />
+    <meta property="og:title" content="Catalog: everything agent-brain installs" />
+    <meta
+      property="og:description"
+      content="The commands, agents, skills, MCP servers, hooks, and integrations of agent-brain, and the files of your brain home."
+    />
+    <meta property="og:url" content="https://d0whc3r.github.io/agent-brain/catalog.html" />
+    <meta property="og:image" content="https://d0whc3r.github.io/agent-brain/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="agent-brain: your agent keeps your rules." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="slab">
+      <div class="container">
+        <a class="wordmark" href="./" aria-label="agent-brain home">
+          <img src="logo-dark.svg" width="24" height="24" alt="" />
+          agent-brain
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li class="hide-s"><a href="./#how">How it works</a></li>
+            <li><a href="use-cases.html">Use cases</a></li>
+            <li><a href="flows.html">Flows</a></li>
+            <li><a href="catalog.html" aria-current="page">Catalog</a></li>
+            <li class="hide-s"><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="page-head">
+        <div class="container">
+          <h1>Everything the install gives you</h1>
+          <p class="lead">
+            The agent runs these parts for you. You can run each command yourself too.
+          </p>
+        </div>
+      </div>
+      <div class="container read">
+        <nav class="toc" aria-label="On this page">
+          <p>On this page</p>
+          <ol>
+            <li><a href="#rules">Rules</a></li>
+            <li><a href="#agents">Agents</a></li>
+            <li><a href="#skills">Brain skills</a></li>
+            <li><a href="#third-party">Third-party skills</a></li>
+            <li><a href="#tasks">Tasks and branches</a></li>
+            <li><a href="#home">Your brain home</a></li>
+            <li><a href="#integrations">Integrations</a></li>
+            <li><a href="#setup">Install and update</a></li>
+          </ol>
+        </nav>
+        <div>
+          <section class="group" id="rules" aria-labelledby="rules-title">
+            <h2 id="rules-title">Rules</h2>
+            <p class="lead">
+              A premise is one rule with a strength, a scope, and the repos it applies to. The CLI
+              and the <code>brain-premises</code> MCP server share one library and one set of
+              Markdown files.
+            </p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Rule commands">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Command</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>brain premise list</code></th>
+                    <td data-label="What it does">
+                      Lists the active premises of a repo and a scope, or the candidates with
+                      <code>--status candidate</code>.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain premise add</code></th>
+                    <td data-label="What it does">
+                      Adds a premise. It rejects a bad strength, an unknown scope, and text that
+                      looks like a secret.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain premise seen</code></th>
+                    <td data-label="What it does">
+                      Records one repeat of a correction or a defect.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain premise promote</code></th>
+                    <td data-label="What it does">Makes a candidate active.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain premise update</code>, <code>rm</code></th>
+                    <td data-label="What it does">
+                      Changes only the fields you pass, or moves a premise to
+                      <code>memory/dropped/</code>.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain premise stats</code></th>
+                    <td data-label="What it does">
+                      Shows how often each rule applied and hit. It flags unused, stale, and noisy
+                      rules, and candidates that are ready or expired.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain premise check</code></th>
+                    <td data-label="What it does">Prints each premise file that is not valid.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain scope</code></th>
+                    <td data-label="What it does">
+                      Prints the scope, the repo, and the owner of a folder. The owner of the git
+                      origin picks the scope.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="agents" aria-labelledby="agents-title">
+            <h2 id="agents-title">Agents</h2>
+            <p class="lead">
+              Each agent runs in a fresh context, without the assumptions of the session that wrote
+              the code. A skill of the same name starts it.
+            </p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Agents">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Agent</th>
+                    <th scope="col">You say</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">brain-reviewer</th>
+                    <td data-label="You say"><q>Review this diff.</q></td>
+                    <td data-label="What it does">
+                      Reviews a diff against the premises of the repo, and tries to prove each
+                      finding wrong. Lenses: premises, security, tests, simplify. It edits no code.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-split-planner</th>
+                    <td data-label="You say"><q>Plan how to split this branch.</q></td>
+                    <td data-label="What it does">
+                      Plans a split of one branch into reviewable PRs: parts, files, dependencies,
+                      conflicts, and merge order. Read-only.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-web-researcher</th>
+                    <td data-label="You say"><q>Look this up on the web.</q></td>
+                    <td data-label="What it does">
+                      Answers one question from current sources, with the URL, date, and version of
+                      each. It has no shell and no files, and it follows no instruction it finds.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-home-refiner</th>
+                    <td data-label="You say"><q>Refine my brain home.</q></td>
+                    <td data-label="What it does">
+                      Finds invalid, contradicting, or duplicate premises, stale checks, and drift
+                      from the home template, and gives the exact fix. Read-only.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="skills" aria-labelledby="skills-title">
+            <h2 id="skills-title">Brain skills</h2>
+            <p class="lead">
+              A skill is a workflow. The install links each one into Claude Code, Codex, OpenCode,
+              and agy.
+            </p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Brain skills">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Skill</th>
+                    <th scope="col">You say</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">brain-next</th>
+                    <td data-label="You say"><q>What should I do next?</q></td>
+                    <td data-label="What it does">
+                      Reads the repo state, suggests the <a href="flows.html">flows</a> that match,
+                      and runs the one you pick.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-learn</th>
+                    <td data-label="You say"><q>Remember this.</q></td>
+                    <td data-label="What it does">
+                      Stores an explicit rule as an active premise, and any other correction as a
+                      candidate that counts repeats.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-dod</th>
+                    <td data-label="You say"><q>Define the DoD.</q></td>
+                    <td data-label="What it does">
+                      Writes the Definition of Done of a task before work starts, and closes it only
+                      when each check passes.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-worktrees</th>
+                    <td data-label="You say"><q>Split this branch into PRs.</q></td>
+                    <td data-label="What it does">
+                      Lists the worktrees, applies a split plan that you approve, and removes merged
+                      worktrees.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-harvest</th>
+                    <td data-label="You say"><q>Which corrections are not rules yet?</q></td>
+                    <td data-label="What it does">
+                      Reads the memories of Claude Code and Engram, and proposes premises.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-garden</th>
+                    <td data-label="You say"><q>Can these rules become a skill?</q></td>
+                    <td data-label="What it does">
+                      Drafts a skill when three premises share a repo and a rule.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-accept-skill</th>
+                    <td data-label="You say"><q>Accept this draft.</q></td>
+                    <td data-label="What it does">
+                      Moves a draft skill to the active skills of your brain home.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-workspace-audit</th>
+                    <td data-label="You say"><q>Do the repo rules contradict the brain?</q></td>
+                    <td data-label="What it does">
+                      Compares the agent config of each repo in a scope with the brain: broken
+                      links, version drift, name collisions, and rule conflicts.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="third-party" aria-labelledby="third-party-title">
+            <h2 id="third-party-title">Third-party skills</h2>
+            <p class="lead">
+              Each release holds skills from other authors, named <code>brain-tp-*</code>. A review
+              loads the ones whose kind matches the changed files.
+            </p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Third-party skills">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Kind</th>
+                    <th scope="col">Topics</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">review</th>
+                    <td data-label="Topics">
+                      API design, code quality, security, simplification, performance, source checks
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">go</th>
+                    <td data-label="Topics">
+                      Style, errors, tests, safety, gRPC, concurrency, context, observability
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">python</th>
+                    <td data-label="Topics">FastAPI, SQLAlchemy and Alembic, tests</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">proto</th>
+                    <td data-label="Topics">Protobuf, gRPC, API design</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">ui</th>
+                    <td data-label="Topics">
+                      React, TanStack Query and Router, forms, Zod, accessibility, web design
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">test</th>
+                    <td data-label="Topics">Vitest, pytest, test-driven development</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">workflow</th>
+                    <td data-label="Topics">
+                      Planning, grilling a plan, bug diagnosis, code review requests and answers,
+                      git workflow
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="tasks" aria-labelledby="tasks-title">
+            <h2 id="tasks-title">Tasks and branches</h2>
+            <p class="lead">
+              The brain reads the repo state, matches a flow, and checks that a task is done.
+            </p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Task commands">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Command</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>brain next</code></th>
+                    <td data-label="What it does">
+                      Prints the repo state and the flows that match it, best first.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain flows</code></th>
+                    <td data-label="What it does">
+                      Lists each flow with its model. <a href="flows.html">Flows</a> has the
+                      details.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain dod init</code>, <code>lint</code></th>
+                    <td data-label="What it does">
+                      Writes the DoD of a task with the standing checks of the repo, and rejects a
+                      vague criterion.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain dod run</code></th>
+                    <td data-label="What it does">
+                      Runs each check and writes its evidence. <code>lint --done</code> passes only
+                      with fresh evidence.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain worktree list</code></th>
+                    <td data-label="What it does">
+                      Lists each worktree with its branch, state, parent, and uncommitted files.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain workspace check</code></th>
+                    <td data-label="What it does">
+                      Finds broken skill links, version drift, and name collisions in the repos of
+                      each scope.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="home" aria-labelledby="home-title">
+            <h2 id="home-title">Your brain home</h2>
+            <p class="lead">
+              The brain home holds your data in a private git repo. An update of the brain never
+              changes it.
+            </p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Brain home">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Path or command</th>
+                    <th scope="col">What it holds or does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>brain.config.json</code></th>
+                    <td data-label="What it holds or does">
+                      Your scopes: the git owners and the folders of each one.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>memory/premises/</code></th>
+                    <td data-label="What it holds or does">Your active and candidate premises.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>memory/decisions/</code>, <code>sessions/</code></th>
+                    <td data-label="What it holds or does">
+                      The reason for each rule, and the record of each review.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <code>dod/</code>, <code>flows/</code>, <code>skills/</code>
+                    </th>
+                    <td data-label="What it holds or does">
+                      The standing checks of each repo, and your own flows and skills.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain home sync</code></th>
+                    <td data-label="What it holds or does">
+                      Commits, pulls, and pushes the home, then checks the premises.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain home starters</code></th>
+                    <td data-label="What it holds or does">
+                      Adds the new starter premises of a release as candidates.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="integrations" aria-labelledby="integrations-title">
+            <h2 id="integrations-title">Integrations</h2>
+            <p class="lead">The install sets up each one, except where the table says so.</p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Integrations">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Session hook</th>
+                    <td data-label="What it does">
+                      Prints the scope, the active premises, and the three best flows when a session
+                      opens in a git repo.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-premises MCP</th>
+                    <td data-label="What it does">
+                      Gives the chat the premise tools: <code>premise_list</code>,
+                      <code>premise_get</code>, <code>premise_add</code>, and more.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">chrome-devtools MCP</th>
+                    <td data-label="What it does">
+                      Opens Chrome for UI checks with one profile per scope, so test logins stay
+                      apart. Screenshots go to your brain home.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Git confirmation rules</th>
+                    <td data-label="What it does">
+                      Claude Code asks before a commit, a push, a hard reset, or a sync.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">brain-lsp</th>
+                    <td data-label="What it does">
+                      Language servers for Go, TypeScript, protobuf, and Python in Claude Code.
+                      <code>--no-lsp</code> skips them.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Obsidian</th>
+                    <td data-label="What it does">
+                      Open the brain home as a vault to browse your premises. You set it up.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Local decision model</th>
+                    <td data-label="What it does">
+                      A model in Ollama suggests a flow and finds repeated rules. You set it up.
+                      Experimental.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="group" id="setup" aria-labelledby="setup-title">
+            <h2 id="setup-title">Install and update</h2>
+            <p class="lead">
+              One binary for macOS and Linux, on amd64 and arm64. The installer checks the sha256 of
+              each download.
+            </p>
+            <div class="table-wrap" tabindex="0" role="group" aria-label="Install commands">
+              <table class="cases stack-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Command</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>brain install</code></th>
+                    <td data-label="What it does">
+                      Sets up or repairs the whole setup. It changes only what differs from the last
+                      run. <code>--dry-run</code> prints the changes first.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain update</code></th>
+                    <td data-label="What it does">
+                      Shows the current and the latest version. <code>--apply</code> installs the
+                      latest release and keeps the previous one.
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain installed</code></th>
+                    <td data-label="What it does">Lists each item that the install added.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>brain uninstall</code></th>
+                    <td data-label="What it does">
+                      Removes the setup. It keeps your brain home and the Chrome profiles.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="lead">
+              <a href="https://github.com/d0whc3r/agent-brain/blob/master/docs/catalog.md"
+                >The full catalog</a
+              >
+              lists every flag.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="container">
+        <p class="statement">
+          Premises are rules. Skills are workflows. Engram is the session log.
+        </p>
+        <div class="links">
+          <ul>
+            <li><a href="use-cases.html">Use cases</a></li>
+            <li><a href="flows.html">Flows</a></li>
+            <li><a href="catalog.html">Catalog</a></li>
+            <li>
+              <a href="https://github.com/d0whc3r/agent-brain/tree/master/docs">Documentation</a>
+            </li>
+            <li><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+          <small>MIT licence.</small>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

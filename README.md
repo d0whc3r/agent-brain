@@ -1,12 +1,44 @@
-# Agent brain
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/logo-dark.svg" />
+    <img src="site/logo.svg" alt="agent-brain logo" width="96" height="96" />
+  </picture>
+</p>
 
-A personal store of review rules and workflows for Claude Code, Codex, OpenCode, and agy (Antigravity CLI). Scopes keep work and personal practices apart. The repo holds the code, and your rules live in your own brain home, so an update never touches them.
+<h1 align="center">agent-brain</h1>
+
+<p align="center">Your coding agent keeps your rules.<br />State a rule once. Claude Code, Codex, OpenCode, and agy apply it in every session.</p>
+
+<p align="center">
+  <a href="https://github.com/d0whc3r/agent-brain/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/d0whc3r/agent-brain?sort=semver&color=75b4ff" /></a>
+  <a href="https://github.com/d0whc3r/agent-brain/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/d0whc3r/agent-brain/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/d0whc3r/agent-brain?color=75b4ff" /></a>
+  <a href="go.mod"><img alt="Go version" src="https://img.shields.io/github/go-mod/go-version/d0whc3r/agent-brain" /></a>
+  <a href="https://github.com/d0whc3r/agent-brain/releases/latest"><img alt="Platforms: macOS and Linux, amd64 and arm64" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux-121823" /></a>
+  <a href="https://d0whc3r.github.io/agent-brain/"><img alt="Website" src="https://img.shields.io/badge/site-d0whc3r.github.io%2Fagent--brain-121823" /></a>
+</p>
+
+<p align="center">
+  <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-supported-d97757" />
+  <img alt="Codex" src="https://img.shields.io/badge/Codex-supported-121823" />
+  <img alt="OpenCode" src="https://img.shields.io/badge/OpenCode-supported-121823" />
+  <img alt="agy (Antigravity CLI)" src="https://img.shields.io/badge/agy-supported-4285f4" />
+</p>
+
+<p align="center">
+  <a href="https://d0whc3r.github.io/agent-brain/">Website</a> ·
+  <a href="https://d0whc3r.github.io/agent-brain/use-cases.html">Use cases</a> ·
+  <a href="https://d0whc3r.github.io/agent-brain/flows.html">Flows</a> ·
+  <a href="https://d0whc3r.github.io/agent-brain/catalog.html">Catalog</a>
+</p>
+
+agent-brain is a personal store of review rules and workflows for coding agents. You talk to the agent in plain words, and it runs the `brain` commands. Your rules live in your own private git repo, the brain home, so an update of the brain never touches them.
 
 Premises are rules. Skills are workflows. Engram is the session log.
 
 Contents:
 
-- [Requirements](#requirements)
+- [What you get](#what-you-get)
 - [Install](#install)
 - [Use](#use)
 - [Your brain home](#your-brain-home)
@@ -14,80 +46,67 @@ Contents:
 - [Remove](#remove)
 - [Documentation](#documentation)
 
-## Requirements
+## What you get
 
-- git.
-- Node, for `npx`. The Chrome MCP server and the third-party skills run through `npx`.
-- Claude Code, Codex, OpenCode, or agy.
-- Optional, for the `brain-lsp` language servers: `gopls` for Go, `buf` for protobuf, and `uv`, which the install uses to add `ty` for Python.
+- **Rules that persist.** Say "Remember this" once. Each new session and each review quotes the rule. A plain correction waits for a repeat before it becomes a rule.
+- **Scopes.** The owner of the git origin picks the scope, so work rules stay out of personal repos.
+- **Reviews in a fresh context.** The `brain-reviewer` agent reviews a diff against your rules, and tries to prove each finding wrong.
+- **Flows.** Ask "What should I do next?" The agent matches a flow to the branch, the PR, and the changed files: self-review, prepare a PR, split a branch, address a review, and more.
+- **Done means checked.** Each task gets a Definition of Done. The task is done only when each check passes.
+- **Third-party skills.** Skills for Go, Python, protobuf, UI, and tests load when the diff needs them.
+- **Browser checks.** Chrome opens with one profile per scope, so test logins stay apart.
+
+The [catalog](https://d0whc3r.github.io/agent-brain/catalog.html) lists every command, agent, and skill.
 
 ## Install
 
-Run the installer. It downloads the `brain` binary for your system, checks its sha256, asks where to put your brain home and which tools to set up, and can show a dry run first:
+You need git, Node (for `npx`), and one of Claude Code, Codex, OpenCode, or agy. The brain runs on macOS and Linux, on amd64 and arm64.
 
 ```bash
 curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash
 ```
 
-Add `-s -- --yes` after `bash` to take every default with no question.
-
-The installer unpacks the release to `~/.local/share/agent-brain/releases/<version>`, links `~/.local/share/agent-brain/current` to that release, links `~/.local/bin/brain` to `~/.local/share/agent-brain/current/brain`, and runs `brain install` with your answers. Run `brain install` again at any time. It changes only what differs from the last run.
-
-[Getting started](docs/getting-started.md#2-install-once) lists the install options.
+The installer downloads the `brain` binary, checks its sha256, and asks where to put your brain home and which tools to set up. It can show a dry run first. Add `-s -- --yes` after `bash` to take every default.
 
 After the install:
 
-1. Start a new Claude Code, Codex, OpenCode, or agy session. An open session does not see the new skills.
-2. Review the starter premises with `brain premise list --status candidate`, and promote the ones you want with `brain premise promote ID`.
+1. Start a new session in your agent tool. An open session does not see the new skills.
+2. Review the starter rules with `brain premise list --status candidate`. Promote the ones you want with `brain premise promote ID`.
 3. Add scopes for your repos to `brain.config.json` in your brain home.
-4. In Codex, trust the brain hook once in `/hooks`.
-5. OpenCode reads its MCP servers and `AGENTS.md` from your dotfiles. Add `brain-premises` and `chrome-devtools` from `mcp/snippets/`, and paste `templates/agent-instructions.md` into that `AGENTS.md`.
-6. agy gets the brain as a plugin in `~/.gemini/config/plugins/brain`: the MCP servers, the session hook, the brain instructions as a rule, and the skills. The install adds it only when `~/.gemini` exists. Add `--no-agy` to skip it.
+4. In Codex, trust the brain hook once in `/hooks`. In OpenCode, add the MCP servers and the brain instructions by hand, as [Getting started](docs/getting-started.md#2-install-once) shows.
 
-Run `brain installed` to list each installed item.
+Run `brain installed` to list each item that the install added.
 
 ## Use
 
-Open a code repo and start a chat. Write the way you would to a teammate. The agent runs the brain commands, so you do not type slash commands.
+Open a code repo and start a chat. Write the way you would to a teammate. You do not type slash commands.
 
 ```text
 Review this diff. Do not edit files.
 Remember this: new RPCs go in orders-service, not orders-api.
 What should I do next?
+Define the DoD for this task.
+Split this branch into PRs.
 ```
 
-When a session opens in a git repo, the brain hook prints the active premises for that repo. `brain.config.json` maps the repo to a scope by the owner of its `origin`.
+When a session opens in a git repo, the brain hook prints the active rules for that repo and the flows that match its state. [Use cases](https://d0whc3r.github.io/agent-brain/use-cases.html) lists more things to say.
 
 ## Your brain home
 
-The brain home holds your data: `brain.config.json`, your premises and notes, the standing DoD of each repo, and your own flows and skills. `brain home` prints its path, `~/.local/share/agent-brain/home` by default. The install creates it once, or clones it with `--home-repo`, and never changes a file in it.
+The brain home holds your data: `brain.config.json`, your rules and notes, the standing checks of each repo, and your own flows and skills. `brain home` prints its path.
 
-Keep the home in a private git repo. Git keeps it the same on each machine:
-
-- **First machine:** create an empty private repo. Run the installer, and give the URL of that repo when it asks for your home repo. Then run `brain home sync`.
-- **Another machine:** run the installer, and give the URL of the same repo.
-- **Each day:** run `brain home sync` after a change, or ask the agent to sync the brain. It commits, pulls, and pushes the home. Each new session pulls the home in the background.
-
-[Brain home: setup, sync, and updates](docs/home.md) has every step, the conflict case, and the move from a checkout that kept your data.
+Keep the home in a private git repo, and give its URL to the installer on each machine. Run `brain home sync` after a change, or ask the agent to sync the brain. It commits, pulls, and pushes the home. [Brain home](docs/home.md) has every step.
 
 ## Update
-
-Run the update on each machine:
 
 ```bash
 brain update
 brain update --apply
 ```
 
-`brain update` prints the current version and the latest release. It changes no file. `brain update --apply` downloads the latest release, checks its sha256, switches `~/.local/share/agent-brain/current` to it, keeps the previous release, and runs `brain install` again with the install options of your last install. Restart the running MCP servers with `/mcp` in Claude Code after an update.
+`brain update` prints the current version and the latest release. `brain update --apply` installs the latest release, keeps the previous one, and runs the install again with your last options. An update changes only code. Restart the MCP servers with `/mcp` in Claude Code after an update.
 
-The update changes only code. The install prints the changes since your last install, adds the folders of a newer template to your home, and tells you when `brain home starters` has new starter premises for you. Run `brain home sync` when the install changed the home.
-
-### Upgrade from the Node version
-
-The `brain update --apply` of the Node version fails, because it calls `scripts/install.sh`, which is gone. Run the curl installer once instead. It replaces the links and the hooks of the Node checkout, and it removes the Codex trust of the old hook. Then you can remove the old checkout folder: `~/.local/share/agent-brain/repo` for a curl install of the Node version, or your own clone. In Codex, trust the new hook once in `/hooks`.
-
-Before the brain home existed, the repo held your premises. Do not pull such an old checkout: follow [the move steps](docs/home.md#move-from-a-checkout-that-kept-your-data).
+To upgrade from the Node version of the brain, follow [these steps](docs/home.md#upgrade-from-the-node-version).
 
 ## Remove
 
@@ -95,15 +114,16 @@ Before the brain home existed, the repo held your premises. Do not pull such an 
 brain uninstall
 ```
 
-The uninstall removes the links, the MCP servers, the session hook, the git confirmation rules, the deny rule for the ecc `chrome-devtools` server, and the brain instructions. It keeps the brain files in `~/.local/share/agent-brain`, your brain home, and the Chrome profile. Add `--dry-run` to print what it removes, without a change. Add `--remove-backups` to also remove the `.brain-bak` copies of your config files.
+The uninstall removes the links, the MCP servers, the session hook, and the brain instructions. It keeps your brain home and the Chrome profiles. Add `--dry-run` to see the changes first.
 
 ## Documentation
 
-| Need                                   | Read                                       |
-| -------------------------------------- | ------------------------------------------ |
-| Follow a first review step by step     | [Getting started](docs/getting-started.md) |
-| Set up, sync, or update your home      | [Brain home](docs/home.md)                 |
-| Know what to say in chat               | [Use cases](docs/use-cases.md)             |
-| Find a skill, command, agent, or scope | [Brain catalog](docs/catalog.md)           |
-| Add or change a workflow               | [Flow format](flows/README.md)             |
-| Configure MCP, Chrome, or Obsidian     | [Tool integrations](docs/integrations.md)  |
+| Need                                   | Read                                                  |
+| -------------------------------------- | ----------------------------------------------------- |
+| Follow a first review step by step     | [Getting started](docs/getting-started.md)            |
+| Know what to say in chat               | [Use cases](docs/use-cases.md)                        |
+| Set up, sync, or update your home      | [Brain home](docs/home.md)                            |
+| Find a skill, command, agent, or scope | [Brain catalog](docs/catalog.md)                      |
+| Add or change a workflow               | [Flow format](flows/README.md)                        |
+| Configure MCP, Chrome, or Obsidian     | [Tool integrations](docs/integrations.md)             |
+| See it all on one page                 | [The website](https://d0whc3r.github.io/agent-brain/) |

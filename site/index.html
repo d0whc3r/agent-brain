@@ -8,6 +8,19 @@
       name="description"
       content="State a review rule once. Claude Code, Codex, OpenCode, and agy read it from your own git repo in every session."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="agent-brain" />
+    <meta property="og:title" content="agent-brain: your coding agent keeps your rules" />
+    <meta
+      property="og:description"
+      content="State a review rule once. Claude Code, Codex, OpenCode, and agy read it from your own git repo in every session."
+    />
+    <meta property="og:url" content="https://d0whc3r.github.io/agent-brain/" />
+    <meta property="og:image" content="https://d0whc3r.github.io/agent-brain/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="agent-brain: your agent keeps your rules." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"
@@ -27,12 +40,7 @@
     <header class="slab">
       <div class="container">
         <a class="wordmark" href="./" aria-label="agent-brain home">
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-            <rect x="1" y="1" width="8" height="8" rx="1" fill="currentColor" />
-            <rect x="11" y="1" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
-            <rect x="1" y="11" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
-            <rect x="11" y="11" width="8" height="8" rx="1" fill="var(--color-accent-2)" />
-          </svg>
+          <img src="logo-dark.svg" width="24" height="24" alt="" />
           agent-brain
         </a>
         <nav aria-label="Main">
@@ -40,6 +48,7 @@
             <li class="hide-s"><a href="#how">How it works</a></li>
             <li><a href="use-cases.html">Use cases</a></li>
             <li><a href="flows.html">Flows</a></li>
+            <li><a href="catalog.html">Catalog</a></li>
             <li class="hide-s"><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
           </ul>
         </nav>
@@ -388,7 +397,55 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
         </div>
       </section>
 
-      <section class="section band" id="tools" aria-labelledby="tools-title">
+      <section class="section band" id="get" aria-labelledby="get-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="get-title">What you get</h2>
+            <p class="lead">
+              Rules, reviews, plans, and checks in each repo. The
+              <a href="catalog.html">catalog</a> lists every part.
+            </p>
+          </div>
+          <dl class="legend legend--get">
+            <div>
+              <dt><a href="catalog.html#rules">Rules that persist</a></dt>
+              <dd>Premises with a scope and a strength. Corrections wait for a repeat.</dd>
+            </div>
+            <div>
+              <dt><a href="catalog.html#agents">Reviews in a fresh context</a></dt>
+              <dd>
+                brain-reviewer quotes each rule it applies and tries to prove each finding wrong.
+              </dd>
+            </div>
+            <div>
+              <dt><a href="flows.html">Flows for repeat tasks</a></dt>
+              <dd>The agent matches a flow to the branch, the PR, and the changed files.</dd>
+            </div>
+            <div>
+              <dt><a href="catalog.html#tasks">Done means checked</a></dt>
+              <dd>A Definition of Done per task. Each check needs fresh evidence.</dd>
+            </div>
+            <div>
+              <dt><a href="catalog.html#agents">Branches split into PRs</a></dt>
+              <dd>A read-only planner splits a big branch into reviewable worktrees.</dd>
+            </div>
+            <div>
+              <dt><a href="catalog.html#third-party">Skills by file kind</a></dt>
+              <dd>Go, Python, protobuf, UI, and test skills load when the diff needs them.</dd>
+            </div>
+            <div>
+              <dt><a href="catalog.html#integrations">Browser checks</a></dt>
+              <dd>Chrome with one profile per scope. Screenshots go to your brain home.</dd>
+            </div>
+            <div>
+              <dt><a href="catalog.html#home">Your data, your repo</a></dt>
+              <dd><code>brain home sync</code> keeps your rules the same on each machine.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section" id="tools" aria-labelledby="tools-title">
         <div class="container">
           <div class="head">
             <h2 id="tools-title">What the install sets up</h2>
@@ -439,7 +496,7 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
         </div>
       </section>
 
-      <section class="section" id="install" aria-labelledby="install-title">
+      <section class="section band" id="install" aria-labelledby="install-title">
         <div class="container install">
           <div>
             <h2 id="install-title">Install with one command</h2>
@@ -471,6 +528,7 @@ go-error-wrapping  candidate  -  -  -  2  2026-12-02  <span class="tok">ready</s
           <ul>
             <li><a href="use-cases.html">Use cases</a></li>
             <li><a href="flows.html">Flows</a></li>
+            <li><a href="catalog.html">Catalog</a></li>
             <li>
               <a href="https://github.com/d0whc3r/agent-brain/tree/master/docs">Documentation</a>
             </li>
