@@ -6,4 +6,6 @@ node_modules/
 .claude/worktrees/
 todo.md
 /dist/
+/site-docs/.astro/
+/site-docs/src/content/docs/
 /brain

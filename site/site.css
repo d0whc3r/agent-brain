@@ -173,6 +173,20 @@ a:hover {
     gap: var(--space-md);
   }
 }
+@media (max-width: 27rem) {
+  :root {
+    --nav-h: 80px;
+  }
+  .slab .container {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-block-start: var(--space-sm);
+  }
+  .slab nav {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+}
 
 /* Keys */
 .key {

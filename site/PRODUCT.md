@@ -24,7 +24,7 @@ web
 
 ## Stack
 
-Static HTML and CSS with no build step, in `site/`. A GitHub Actions workflow publishes it to GitHub Pages. Confirmed by the user on 2026-12-02.
+The landing uses static HTML and CSS in `site/`. Astro and Starlight build `/docs/` from the Markdown guides in the repo. GitHub Actions publishes both with the installer to GitHub Pages.
 
 Pages: `index.html` (the pitch, the system map, and the install), `use-cases.html` (what to say), `flows.html` (the flows), and `catalog.html` (every command, agent, skill, and integration). The mark is `logo.svg` on light backgrounds and `logo-dark.svg` on dark ones; `favicon.svg` is a copy of `logo.svg`, and `og.png` is the 1280x640 social image.
 

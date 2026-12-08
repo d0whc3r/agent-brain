@@ -29,6 +29,21 @@ pnpm run check
 
 `go test ./...` tests the `brain` binary. `pnpm run check` runs the `check` script of `package.json`: `gofmt`, `go vet`, the Go tests, the brain self-checks (`brain mcp check`, `brain premise check`, and `brain skills check`), `oxfmt`, and the doc scripts in `scripts/`. `pnpm run fmt` formats the Markdown, with one line per paragraph. `.editorconfig` sets the indent, the line ending, and the line width for editors and for oxfmt. [AGENTS.md](AGENTS.md) holds the repo rules.
 
+### Preview the website
+
+Edit the landing in `site/` and the guides in `docs/` and `flows/README.md`. `site-docs/pages.mjs` lists the Markdown pages that Starlight publishes. `pnpm run docs:build` builds the landing, docs, search index, and installer into `dist/pages/` for GitHub Pages.
+
+To preview the full build at its project path, run these commands with Python 3 installed:
+
+```bash
+pnpm run docs:build
+mkdir -p dist/preview
+ln -sfn ../pages dist/preview/agent-brain
+python3 -m http.server 4321 --bind 127.0.0.1 --directory dist/preview
+```
+
+Open `http://127.0.0.1:4321/agent-brain/` and follow **Docs**. Run the build again after changing a source file to refresh the pages and search index.
+
 ## Releases
 
 The version is the git tag `v<version>`, and it follows [semver](https://semver.org). GoReleaser writes it from the tag into the `brain` binary, and the `brain-premises` server reports it as `<version>+<commit>`.

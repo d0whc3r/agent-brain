@@ -44,3 +44,6 @@ jobs:
       - name: Run the other checks
         # The Go test cache makes the second go test in the check script fast.
         run: pnpm run check
+
+      - name: Build the landing and documentation
+        run: pnpm run docs:build

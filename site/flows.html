@@ -42,6 +42,7 @@
             <li><a href="use-cases.html">Use cases</a></li>
             <li><a href="flows.html" aria-current="page">Flows</a></li>
             <li><a href="catalog.html">Catalog</a></li>
+            <li><a href="docs/">Docs</a></li>
             <li class="hide-s"><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
           </ul>
         </nav>
@@ -53,8 +54,8 @@
         <div class="container">
           <h1>Flows for the tasks you repeat</h1>
           <p class="lead">
-            A flow is a task with its steps, its skills, and its check for done. The agent picks one
-            from the state of the repo.
+            A flow is a task with steps, skills, and a check for done. The agent shows which flows
+            match the repo and runs the one you choose.
           </p>
         </div>
       </div>
@@ -66,7 +67,7 @@
             <p class="then">
               Each flow lists signals: the branch, a clean tree, the PR state, the changed file
               kinds, the repo. Every signal it sets must match. More matching signals rank higher. A
-              flow with no signals matches everywhere and ranks last.
+              flow with no signals matches everywhere. Ties sort by flow name.
             </p>
           </div>
           <figure class="term cut graphite">
@@ -299,6 +300,17 @@ kinds: -; 1 active premises</span>
                 <dd>brain-premises, engram</dd>
               </dl>
             </li>
+            <li id="integrate-pr-batch">
+              <div><h3>integrate-pr-batch</h3></div>
+              <div>
+                <p>Review open PRs, integrate eligible heads locally, and verify them together.</p>
+                <p>Publishing the verified batch requires an explicit request.</p>
+              </div>
+              <dl>
+                <dt>Matches when</dt>
+                <dd>clean default branch in agent-brain</dd>
+              </dl>
+            </li>
           </ol>
         </div>
       </section>
@@ -309,7 +321,8 @@ kinds: -; 1 active premises</span>
             <h2 id="own-title">Write your own</h2>
             <p class="then">
               Say “save this as a flow” after you repeat a sequence. The agent writes the file in
-              your brain home and shows you the diff first.
+              your brain home after you agree. The <a href="docs/flow-format/">flow format</a>
+              shows the fields and a worked example.
             </p>
           </div>
           <figure class="term cut graphite">
@@ -340,7 +353,7 @@ kinds: -; 1 active premises</span>
             <li><a href="flows.html">Flows</a></li>
             <li><a href="catalog.html">Catalog</a></li>
             <li>
-              <a href="https://github.com/d0whc3r/agent-brain/tree/master/docs">Documentation</a>
+              <a href="docs/">Documentation</a>
             </li>
             <li><a href="https://github.com/d0whc3r/agent-brain">Source</a></li>
             <li><a href="privacy.html">Privacy</a></li>

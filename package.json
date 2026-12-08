@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "private": true,
   "scripts": {
+    "docs:build": "node site-docs/stage.mjs && astro build --root site-docs",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "check": "test -z \"$(gofmt -l .)\" && go vet ./... && go test ./... && BRAIN_ROOT=\"$PWD\" go run ./cmd/brain mcp check && BRAIN_ROOT=\"$PWD\" BRAIN_HOME=templates/home go run ./cmd/brain premise check && BRAIN_ROOT=\"$PWD\" go run ./cmd/brain skills check && oxfmt --check && bash scripts/check-layout.sh && bash scripts/check-skills.sh && bash scripts/check-paths.sh && bash scripts/check-snippets.sh",
@@ -11,6 +12,8 @@
     "skills:update": "BRAIN_ROOT=\"$PWD\" go run ./cmd/brain skills sync"
   },
   "devDependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.4.14",
     "oxfmt": "0.82.0"
   },
   "devEngines": {

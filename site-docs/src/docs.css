@@ -1,0 +1,37 @@
+@import "../../site/tokens.css";
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../../site/fonts/ibm-plex-sans-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("../../site/fonts/familjen-grotesk-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+}
+
+:root {
+  --sl-font: var(--font-body);
+  --sl-color-accent-high: var(--color-accent-2);
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent: var(--color-accent);
+  --sl-color-accent-high: var(--color-accent-deep);
+  --sl-color-accent-low: var(--color-accent-wash);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+h1,
+.site-title {
+  font-family: var(--font-display);
+}
