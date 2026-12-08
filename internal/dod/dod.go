@@ -34,27 +34,46 @@ var actions = map[string]func(t task, stdout, stderr io.Writer) (int, error){
 	"run":  runCmd,
 }
 
-// Run handles the Definition of Done of a task in the worktree at --cwd: path, init, lint,
-// run, and list. The task is --task, or the branch. Lint and run measure the tree of that
-// worktree.
+// Run handles the DoDs in the worktree at --cwd. Task commands default to the current branch.
 func Run(args []string, stdout, stderr io.Writer) (int, error) {
 	sub, rest := "", args
 	if len(args) > 0 {
 		sub, rest = args[0], args[1:]
 	}
-	f, err := cli.Parse(rest, map[string]cli.Kind{
-		"cwd": cli.String, "task": cli.String, "title": cli.String, "done": cli.Bool, "replace": cli.Bool,
-	})
+	flags := map[string]cli.Kind{"cwd": cli.String, "task": cli.String}
+	switch sub {
+	case "init":
+		flags["title"] = cli.String
+		flags["replace"] = cli.Bool
+	case "lint":
+		flags["done"] = cli.Bool
+	}
+	if sub == "status" || sub == "archive" {
+		flags["older-than"] = cli.String
+	}
+	if sub == "status" {
+		flags["state"] = cli.String
+	}
+	f, err := cli.Parse(rest, flags)
 	if err != nil {
 		return 1, err
 	}
-	if len(f.Pos) > 0 || (sub != "list" && actions[sub] == nil) {
+	if len(f.Pos) > 0 {
 		return 1, cli.Usage("")
 	}
 	cwd := f.Str("cwd")
 	if cwd == "" {
 		if cwd, err = os.Getwd(); err != nil {
 			return 2, err
+		}
+	}
+	switch sub {
+	case "status", "archive", "restore", "reopen":
+		return maintenance(sub, cwd, f, stdout)
+	case "list":
+	default:
+		if actions[sub] == nil {
+			return 1, cli.Usage("")
 		}
 	}
 	dir, path, problem, err := dodPath(cwd, f.Str("task"))
@@ -127,7 +146,7 @@ func taskProblem(cwd, task, branch string) string {
 		return ""
 	}
 	// check-ref-format expands @{-1} to a branch name, so only an unchanged name is valid.
-	if name, _ := gitx.Git(cwd, "check-ref-format", "--branch", task); name != task {
+	if !validTask(cwd, task) {
 		return "--task " + task + " is not a valid branch name: use a slug such as SVL-1 or fix-login"
 	}
 	if flows.IsDefaultBranch(cwd, task, flows.OriginHead(cwd)) {
@@ -135,6 +154,13 @@ func taskProblem(cwd, task, branch string) string {
 	}
 	return ""
 }
+
+func validTask(cwd, task string) bool {
+	name, ok := gitx.Git(cwd, "check-ref-format", "--branch", task)
+	return ok && name == task
+}
+
+const activeDir = "brain-dod"
 
 // dodPath resolves the DoD file of a task: task, or the branch at cwd. The file lives in the
 // git dir, so it is never committed, each worktree has its own, and it goes away with the
@@ -144,7 +170,7 @@ func dodPath(cwd, task string) (dir, path, problem string, err error) {
 	if gitDir == "" {
 		return "", "", "not a git repo: " + cwd, nil
 	}
-	dir = filepath.Join(gitDir, "brain-dod")
+	dir = filepath.Join(gitDir, activeDir)
 	branch, err := currentBranch(cwd, gitDir)
 	if err != nil {
 		return "", "", "", err
@@ -159,14 +185,19 @@ func dodPath(cwd, task string) (dir, path, problem string, err error) {
 }
 
 type listed struct {
-	task, title string
-	changed     time.Time
+	task, title, state string
+	changed            time.Time
 }
 
 var dodTitle = regexp.MustCompile(`(?m)^# DoD: ([^\r\n\x{2028}\x{2029}]*)`)
 
 // listDods lists the DoDs in dir, newest first, each with its task, title, and change time.
 func listDods(dir string) ([]listed, error) {
+	if _, err := os.Lstat(dir); missing(err) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
 	var dods []listed
 	err := filepath.WalkDir(dir, func(file string, d fs.DirEntry, err error) error {
 		if err != nil || !d.Type().IsRegular() || !strings.HasSuffix(d.Name(), ".md") {
@@ -181,16 +212,15 @@ func listDods(dir string) ([]listed, error) {
 			return err
 		}
 		rel, _ := filepath.Rel(dir, file)
-		item := listed{task: strings.TrimSuffix(rel, ".md"), changed: info.ModTime().Truncate(time.Millisecond)}
-		if m := dodTitle.FindStringSubmatch(string(data)); m != nil {
+		body := string(data)
+		item := listed{task: strings.TrimSuffix(filepath.ToSlash(rel), ".md"), changed: info.ModTime()}
+		if m := dodTitle.FindStringSubmatch(body); m != nil {
 			item.title = m[1]
 		}
+		item.state = dodState(body)
 		dods = append(dods, item)
 		return nil
 	})
-	if missing(err) {
-		return nil, nil
-	}
 	slices.SortStableFunc(dods, func(a, b listed) int { return b.changed.Compare(a.changed) })
 	return dods, err
 }
@@ -325,7 +355,12 @@ func runCmd(t task, stdout, stderr io.Writer) (int, error) {
 	if err != nil {
 		return 2, err
 	}
-	if err := os.WriteFile(t.path, []byte(result.Text), 0o666); err != nil {
+	file, err := os.OpenFile(t.path, os.O_WRONLY|os.O_TRUNC, 0)
+	if err != nil {
+		return 2, err
+	}
+	_, err = io.WriteString(file, result.Text)
+	if err := errors.Join(err, file.Close()); err != nil {
 		return 2, err
 	}
 	fmt.Fprintf(stdout, "tree %s\n", result.Tree)

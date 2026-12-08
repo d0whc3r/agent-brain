@@ -57,6 +57,9 @@ const usageText = `usage:
   brain dod init [--cwd DIR] [--task SLUG] [--title TEXT] [--replace]
   brain dod lint [--cwd DIR] [--task SLUG] [--done]
   brain dod list [--cwd DIR]
+  brain dod status [--cwd DIR] [--state pending|done|archived] [--older-than DAYS]
+  brain dod archive [--cwd DIR] (--task SLUG | --older-than DAYS)
+  brain dod restore|reopen [--cwd DIR] --task SLUG
   brain update [--apply]
   brain skills list
   brain skills add SOURCE --skill NAME --kind KIND [--kind KIND] [--apply]
