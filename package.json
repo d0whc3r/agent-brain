@@ -11,7 +11,7 @@
     "skills:update": "BRAIN_ROOT=\"$PWD\" go run ./cmd/brain skills sync"
   },
   "devDependencies": {
-    "oxfmt": "0.81.0"
+    "oxfmt": "0.82.0"
   },
   "devEngines": {
     "packageManager": {
