@@ -1,8 +1,6 @@
 # Getting started
 
-You talk to the agent in the code repo. The agent runs the brain commands. You do not type slash commands, and you do not paste a workflow.
-
-This page gets you from "I installed the brain" to "I asked for a review in chat".
+Install the brain, open a fresh chat in a Git repo, and ask for a review in your own words. Verify the setup first so you know which brain home, repo, and rules the session uses.
 
 Contents:
 
@@ -19,7 +17,8 @@ Contents:
 | Requirement | Why | Detail |
 | --- | --- | --- |
 | git | Clones and syncs your brain home, and reads the repo state | `git --version` |
-| Node | Runs `npx` for the Chrome MCP server and the third-party skills | `npx --version` |
+| curl and tar | Download and unpack the release | `curl --version` and `tar --version` |
+| Node | Provides `npx` for the Chrome MCP server and for maintaining third-party skills from a checkout | `npx --version` |
 | Claude Code, OpenCode, Codex, or agy | The chat | Open a new session after install |
 | `~/.local/bin` on `PATH` | The agent finds `brain` | The installer prints the export line when it is missing |
 | A git repo | The code you talk about | `brain.config.json` maps it to a scope |
@@ -47,7 +46,18 @@ It stops with the exact fix when git, curl, or tar is missing, and warns when np
 
 Pass the options after `bash -s --`, such as `curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --yes`. Set a variable before `bash`, such as `curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | BRAIN_DOWNLOAD_URL=file:///path/to/dist bash`.
 
-After the first install, run `brain install` directly:
+If the shell cannot find `brain`, use the `PATH` export printed by the installer and open a new shell. Check the setup before your first review:
+
+```bash
+brain version
+brain home
+brain installed
+brain mcp check
+```
+
+`brain installed` lists the receipt from the last successful install. If it says `no receipt`, run `brain install --dry-run` to see what the CLI would configure, then `brain install` to apply it. `brain mcp check` starts a fresh premise server to verify it. To repair an app session still using older code after an update, reconnect its MCP server or open a fresh session.
+
+After the first install, run `brain install` directly to repair or change the setup:
 
 ```bash
 brain install
@@ -68,7 +78,7 @@ To update, run `brain update`. It prints the current version and the latest rele
 
 A part that an option skips keeps what an earlier install added. `brain uninstall` removes it.
 
-The first install creates the brain home from the `templates/home` folder of the release, or clones it with `--home-repo`: a config with no scopes, the folders for your notes, and starter premises as candidates. A candidate does not apply until you promote it with `brain premise promote ID`. The install never changes a file of the home again. Keep the home in a private git repo, and run `brain home sync` to commit, pull, and push it: [Brain home](home.md) has the steps for a first machine, a second machine, and the sync.
+The first install fills a new home from `templates/home`, or clones a private repo with `--home-repo`. An empty home gets a config with no scopes, folders for notes, and starter premises as candidates. An existing cloned home keeps its rules. Later installs can add missing template folders or the Chrome config while preserving existing files. List starters with `brain premise list --status candidate` and promote the ones you want. [Brain home](home.md) covers setup on multiple machines and sync.
 
 The install links `brain`, links the brain skills and the third-party skills that come with the release, registers the MCP servers, and adds the session hook. The hook prints the active premises and the flows that match the repo state when you open a git repo. A repo outside every scope gets only the global premises. A copy or a worktree uses the premises of the repo it was cloned from.
 
@@ -76,7 +86,7 @@ A step that changes nothing prints one line. A step that changes something print
 
 The install registers that hook for Claude Code, Codex, OpenCode, and agy. Codex does not run it until you trust it in `/hooks`.
 
-Start a new chat after install. The old chat does not see the new skills.
+Start a new chat in the code repo after install. Check for the `Brain: repo …` context from the session hook, or ask the agent to run `brain scope` to verify the repo and scope.
 
 OpenCode reads MCP servers and `AGENTS.md` from dotfiles. Add `brain-premises` and `chrome-devtools` there from `mcp/snippets/`, and paste `templates/agent-instructions.md` into that `AGENTS.md`. The install tells you when one of them is missing or out of date. The skills still load, because OpenCode reads `~/.agents/skills`.
 
@@ -102,13 +112,13 @@ The agent loads `brain-reviewer`, calls `premise_list`, and writes findings. You
 Remember this: new RPCs go in orders-service, not orders-api.
 ```
 
-The agent loads `brain-learn` and runs `brain premise add`. You do not type `/brain-learn`.
+The agent loads `brain-learn`, identifies the intended scope and repo, and saves an active rule and a decision note. If a candidate already states the same rule, the skill promotes it instead of creating a duplicate.
 
-The map of phrases to actions is `docs/use-cases.md`. The agent reads that file when your words match a case. The full list of skills, agents, flows, and commands is `docs/catalog.md`.
+The [use cases](use-cases.md) map phrases to actions. The [catalog](catalog.md) lists the skills, agents, flows, and commands.
 
 ## 4. Worked example
 
-Open `orders-service`. The diff adds an RPC. In the new chat, write:
+Open `orders-service` in your agent, with a diff that adds an RPC. This example assumes `brain scope` identifies `orders-service` in `work`. In a new chat, write:
 
 ```text
 Review this diff. Do not change any files.
@@ -116,9 +126,9 @@ Review this diff. Do not change any files.
 
 ### What the agent does
 
-1. The session hook has already printed the premises for that repo.
+1. If installed and enabled for the tool, the session hook has printed the active premises for that repo.
 2. The agent runs `brain scope` to learn the scope of the repo.
-3. The agent calls `premise_list` and quotes each `always` and `never` premise.
+3. The agent calls `premise_list` for that repo and scope and quotes the `always` and `never` premises it applied.
 4. The agent reads the diff and the Go skills under `.agents/skills/` because the files are `.go`.
 5. The agent writes findings with file and line. It does not edit the diff.
 6. The agent writes a short note under `memory/sessions/` in the brain home.
@@ -132,10 +142,11 @@ No. Keep new RPCs in orders-service. Do not add them to orders-api. Remember tha
 The agent stores the rule. Ask it to show the list, or run this yourself:
 
 ```bash
-brain premise list --repo orders-service
+brain scope
+brain premise list --repo orders-service --scope work
 ```
 
-The new line is the proof.
+Expect an active premise in `work` for the repo list you agreed to. You can ask the agent to review again and check that it quotes the new rule. To see the decision note and exceptions, run `brain premise show ID`, using the ID from the list.
 
 ## 5. More things you can say
 

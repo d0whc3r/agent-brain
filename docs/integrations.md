@@ -1,6 +1,6 @@
 # Tool integrations
 
-This page explains how the brain connects to Claude Code, Codex, OpenCode, agy, Chrome, Obsidian, and a local Ollama model. The installer writes the configuration, and `brain mcp check` confirms that the running `brain-premises` server matches this brain binary.
+Use the installer to connect the brain to your agent, and check its session hook and MCP connection before relying on them. This guide also covers the review Chrome profile, code intelligence, Obsidian, and the optional local model.
 
 Run [the installation steps](getting-started.md#2-install-once) to set up or update the brain. The [catalog](catalog.md#mcp-servers) lists each MCP server and its purpose.
 
@@ -15,11 +15,18 @@ Contents:
 
 ## Configuration files
 
+| Tool | What the install provides | What to check in a new session |
+| --- | --- | --- |
+| Claude Code | Linked skills and agents, two MCP servers, session hook, review browser guard, and optional language servers | The session shows the brain context. `/mcp` lets you inspect or reconnect the servers. |
+| Codex | Skills in `~/.agents/skills`, two MCP servers, session hook, and brain instructions when Codex setup is enabled | Trust the installed hook in `/hooks`. If configuration was skipped, check `~/.codex` and your install options. |
+| OpenCode | Linked skills, subagents, and a session hook plugin | Add the two MCP entries and brain instructions in the OpenCode dotfiles. Set up language servers separately if you use them. |
+| agy | A plugin with two MCP servers, the session hook, instructions, and linked skills when agy setup is enabled | `agy plugin list` should show the brain plugin. |
+
 `brain install` registers two MCP servers with the path of `~/.local/bin/brain`: `brain-premises`, which runs `brain mcp`, and `chrome-devtools`, which runs `brain chrome-mcp`. [The snippet files](../mcp/snippets/) show the same servers for a manual setup, such as OpenCode.
 
-The installer creates missing Claude Code and Codex configuration files. Before changing an existing file, it saves a `.brain-bak` copy. `brain uninstall --remove-backups` removes those copies. Repeating the install produces the same configuration and preserves links to configuration files.
+The installer creates missing Claude Code and Codex configuration files. Before changing an existing file, it saves a `.brain-bak` copy. `brain uninstall --remove-backups` removes those copies. Run `brain installed` to see which configuration files, hooks, and links the installer recorded.
 
-OpenCode reads its MCP configuration from dotfiles. Add `brain-premises` and `chrome-devtools` there from the snippet files.
+OpenCode reads its MCP configuration from `~/.config/opencode/opencode.json` or `.jsonc`. Use the snippet files for the command and arguments, then enter them in your OpenCode MCP configuration. Add the [brain instructions](../templates/agent-instructions.md) to `~/.config/opencode/AGENTS.md` inside the `<!-- brain:start -->` and `<!-- brain:end -->` markers.
 
 agy reads its MCP servers from the brain plugin. `brain install` writes the plugin to `.agents/linked/agy-plugin/brain` of the brain files with the same two servers, and the install links `~/.gemini/config/plugins/brain` to it. `agy plugin validate .agents/linked/agy-plugin/brain` checks it the way agy loads it.
 
@@ -61,7 +68,7 @@ OpenCode reads its language servers from dotfiles. Add this block to the OpenCod
 }
 ```
 
-Codex has no language server support.
+The installer configures the language servers for Claude Code. For OpenCode, use the manual configuration above.
 
 ## Chrome profile
 
@@ -74,6 +81,8 @@ $HOME/.local/share/agent-brain/chrome-profiles/<scope>
 ```
 
 The profiles stay outside the repo and the Obsidian vault. UI reviews use them instead of the daily Chrome profile. Chrome locks a profile while it runs, so two sessions of one scope cannot open it at the same time.
+
+For example, opening a repo in `work` uses the `work` profile. A repo in no scope uses `default`. Settings under `scopes.work` in the Chrome MCP config append arguments only for `work`. The launcher also fills `${HOME}` and `${BRAIN_HOME}` in arguments. Reconnect the MCP server to pick up a config change.
 
 Screenshots go to `memory/sessions/screenshots/<scope>/` in the brain home, the `--filesystemRoot` folder of the config. Git ignores that folder except for its `.gitkeep` file. The session hook prints the absolute path of that folder for the scope of the repo. The agent saves each screenshot in the screenshot folder that the session context names, with `take_screenshot` and an absolute `filePath`. Without a `filePath`, the tool keeps no file, and a relative `filePath` writes into the repo.
 
@@ -101,7 +110,9 @@ The general Obsidian MCP is optional for live vault metadata and UI commands. Fo
 
 Run `brain mcp check` after an update. The installer also runs it. It starts a fresh stdio server, compares its tool schemas with this `brain` binary, and checks that its premise list matches the shared store. It writes no premise.
 
-The server version is the release version with the commit, such as `0.1.0+dfe89137017e`. The server records the sha256 of its binary at startup. If the binary changes, an existing server rejects tool calls with a reconnect message. Reconnect `brain-premises`, or start a new app session, to load the current code and tool schemas. The check command does not restart connections that an app already holds.
+If the session hook lists the right repo and scope but the agent cannot call `premise_list`, use `brain installed` to inspect the registered setup, then check the MCP connection in the agent tool. If the CLI check passes and the app still reports stale tools, reconnect the server and make a fresh call. If the premise is missing from both, check its repo, scope, and status with `brain premise list` before changing the setup.
+
+The server version includes the release and commit. The server records the sha256 of its binary at startup. If the binary changes, an existing server rejects tool calls with a reconnect message. Reconnect `brain-premises`, or start a new app session, to load the current code and tool schemas. The check command does not restart connections that an app already holds.
 
 Older servers have no drift guard. If `premise_list` exposes no `scope` parameter, reconnect it. Until then, use `brain premise list --repo REPO --scope SCOPE` to keep scope filtering. An empty scope (`--scope ""`) returns only global rules.
 

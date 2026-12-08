@@ -27,6 +27,7 @@
 
 <p align="center">
   <a href="https://d0whc3r.github.io/agent-brain/">Website</a> ·
+  <a href="https://d0whc3r.github.io/agent-brain/docs/">Docs</a> ·
   <a href="https://d0whc3r.github.io/agent-brain/use-cases.html">Use cases</a> ·
   <a href="https://d0whc3r.github.io/agent-brain/flows.html">Flows</a> ·
   <a href="https://d0whc3r.github.io/agent-brain/catalog.html">Catalog</a>
@@ -48,7 +49,7 @@ Contents:
 
 ## What you get
 
-- **Rules that persist.** Say "Remember this" once. Each new session and each review quotes the rule. A plain correction waits for a repeat before it becomes a rule.
+- **Rules that persist.** Say "Remember this" once. The rule applies in matching repos and scopes. A plain correction starts as a candidate and needs approval to become active.
 - **Scopes.** The owner of the git origin picks the scope, so work rules stay out of personal repos.
 - **Reviews in a fresh context.** The `brain-reviewer` agent reviews a diff against your rules, and tries to prove each finding wrong.
 - **Flows.** Ask "What should I do next?" The agent matches a flow to the branch, the PR, and the changed files: self-review, prepare a PR, split a branch, address a review, and more.
@@ -56,11 +57,11 @@ Contents:
 - **Third-party skills.** Skills for Go, Python, protobuf, UI, and tests load when the diff needs them.
 - **Browser checks.** Chrome opens with one profile per scope, so test logins stay apart.
 
-The [catalog](https://d0whc3r.github.io/agent-brain/catalog.html) lists every command, agent, and skill.
+The [catalog](https://d0whc3r.github.io/agent-brain/docs/catalog/) lists commands, agents, and skills.
 
 ## Install
 
-You need git, Node (for `npx`), and one of Claude Code, Codex, OpenCode, or agy. The brain runs on macOS and Linux, on amd64 and arm64.
+You need git, curl, tar, and one of Claude Code, Codex, OpenCode, or agy. Install Node for `npx` if you use the Chrome MCP server or maintain third-party skills. The brain runs on macOS and Linux, on amd64 and arm64.
 
 ```bash
 curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash
@@ -89,7 +90,9 @@ Define the DoD for this task.
 Split this branch into PRs.
 ```
 
-When a session opens in a git repo, the brain hook prints the active rules for that repo and the flows that match its state. [Use cases](https://d0whc3r.github.io/agent-brain/use-cases.html) lists more things to say.
+When a session opens in a git repo, the brain hook prints the active rules for that repo and the flows that match its state. [Use cases](https://d0whc3r.github.io/agent-brain/docs/use-cases/) lists more things to say.
+
+If this is your first session, start with `brain scope` to check the repo and scope. Ask for a diff review to see the rules in action. For a larger task, ask for a DoD before edits, then run a self-review before drafting the PR. The [worked examples](docs/use-cases.md#worked-examples) show the prompts, checks, results, and decisions at each step.
 
 ## Your brain home
 
@@ -118,12 +121,14 @@ The uninstall removes the links, the MCP servers, the session hook, and the brai
 
 ## Documentation
 
-| Need                                   | Read                                                  |
-| -------------------------------------- | ----------------------------------------------------- |
-| Follow a first review step by step     | [Getting started](docs/getting-started.md)            |
-| Know what to say in chat               | [Use cases](docs/use-cases.md)                        |
-| Set up, sync, or update your home      | [Brain home](docs/home.md)                            |
-| Find a skill, command, agent, or scope | [Brain catalog](docs/catalog.md)                      |
-| Add or change a workflow               | [Flow format](flows/README.md)                        |
-| Configure MCP, Chrome, or Obsidian     | [Tool integrations](docs/integrations.md)             |
-| See it all on one page                 | [The website](https://d0whc3r.github.io/agent-brain/) |
+Browse and search the [online documentation](https://d0whc3r.github.io/agent-brain/docs/), or read the Markdown sources below.
+
+| Need                                   | Read                                                 |
+| -------------------------------------- | ---------------------------------------------------- |
+| Follow a first review step by step     | [Getting started](docs/getting-started.md)           |
+| Follow a task from chat to PR draft    | [Worked examples](docs/use-cases.md#worked-examples) |
+| Set up, sync, or update your home      | [Brain home](docs/home.md)                           |
+| Find a skill, command, agent, or scope | [Brain catalog](docs/catalog.md)                     |
+| Add or change a workflow               | [Flow format](flows/README.md)                       |
+| Configure MCP, Chrome, or Obsidian     | [Tool integrations](docs/integrations.md)            |
+| Check for skill drift                  | [Repo skills](docs/repo-skills.md)                   |

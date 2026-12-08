@@ -1,11 +1,11 @@
 # Use cases
 
-The user talks. You run the commands. Do not ask the user to type a slash command.
-
-Read this file when the user's words match a case below. The skill for that case has the steps.
+Start a chat in the repo you want to work on. Describe the outcome in plain words and say whether you want a plan, a review, or changes. The agent uses the repo context to find the relevant skill or flow.
 
 Contents:
 
+- [Choose what to ask](#choose-what-to-ask)
+- [Worked examples](#worked-examples)
 - [Suggest the next steps](#suggest-the-next-steps)
 - [Save or change a flow](#save-or-change-a-flow)
 - [Stress-test a plan](#stress-test-a-plan)
@@ -33,6 +33,53 @@ Contents:
 - [Update third-party skills](#update-third-party-skills)
 - [What you do not wait for](#what-you-do-not-wait-for)
 
+## Choose what to ask
+
+| Situation | Try saying | What you get |
+| --- | --- | --- |
+| You have a task and want to agree on the checks | “Define done for this change. Check the command output and the browser.” | A Definition of Done with observable criteria and concrete checks. |
+| You have a feature branch with no PR | “Review my branch before the PR.” | A self-review against the branch base, with severity, evidence, and the rules applied. |
+| A teammate has an open PR | “Review PR 42. Give me drafts for any comments.” | An independent review in a separate worktree, with findings by file and line. |
+| A reviewer left comments on your PR | “Triage the comments on my PR and fix the ones supported by the code.” | Verified fixes and draft replies for claims the code does not support. |
+| Your agent repeats a mistake | “From now on, keep new RPCs in orders-service. Apply that only to the work repos that own these APIs.” | A saved premise with scope and repo filters. |
+| You want to reuse a process | “We keep following this sequence. Draft a flow that matches Go feature branches.” | A proposed flow with match conditions, ordered steps, and a final check. |
+
+## Worked examples
+
+### From task to pull request
+
+**You say:** “Add order status to the API. Before editing, define done. Check both an existing order and an unknown order.”
+
+The agent proposes a DoD with a criterion for each response and gives you the commands or manual checks that prove them. After you agree, it makes the change, runs `brain dod run`, records manual evidence, and runs `brain dod lint --done`. If the same test changes files or fails, the DoD remains open until the checks pass on the final tree.
+
+Then ask “Review my branch before the PR.” On a feature branch without a PR, `self-review` compares it with its base, checks the DoD, and presents findings for you to answer. When the branch is clean and has no PR, “Draft the PR” selects `prepare-pr`. It returns a title, body, and test evidence. Ask separately when you want a push or a PR created.
+
+### Review a teammate's change
+
+**You say:** “Review PR 42 for regressions and missing tests. Keep my working tree as it is and draft any comments.”
+
+`review-branch` fetches the PR head into a separate worktree, reads the base and head commits, and reviews the diff for premises, security, tests, and simplicity. Before running checks supplied by the PR, the agent shows the commands and changed files they load and waits for approval. You get proposed comments with file, line, severity, and evidence, plus a verdict. Posting a comment requires a separate request.
+
+### Turn a correction into a scoped rule
+
+**You say:** “No, that RPC belongs in orders-service.”
+
+The agent checks for an existing premise or candidate. An implicit correction creates a candidate with a `seen` entry, or adds a repeat to the matching candidate. The rule stays out of reviews while it is a candidate.
+
+When you say “From now on, put new RPCs in orders-service. Keep that in the work scope,” the agent writes a decision note, creates or promotes the active premise, and shows the matching list. Check the rule from the code repo with `brain scope` and `brain premise list --repo orders-service --scope work`. An active work rule applies only to its listed repos. For the filtering rules, see [Scopes](catalog.md#scopes).
+
+### Choose the next step from repo state
+
+**You say:** “What's the next step for this branch? Show me why before doing anything.”
+
+The agent runs `brain next` with the request, shows the branch, PR state, and changed file kinds, and offers up to three matching flows with reasons. A clean feature branch without a PR can match both `self-review` and `prepare-pr`. Choose `self-review` if you still need findings, or `prepare-pr` once the DoD is closed and you want the draft. The agent runs the flow you pick. To inspect the possible matches without a GitHub lookup, run `brain next --json --no-pr`. That command treats PR state as `none`, so use the normal lookup when an existing PR affects the decision.
+
+### Hand off a browser check
+
+**You say:** “Open the order form at localhost:3000 in the review browser. Check the console and capture the error state on mobile.”
+
+The agent uses the brain-managed Chrome MCP server and that repo's profile. It reports what it observed and saves the screenshot in the directory printed by the hook. If Chrome reports the profile is already in use, close the other review browser using that same profile or run the check when it is free. See [Chrome profile](integrations.md#chrome-profile).
+
 ## Suggest the next steps
 
 User: "What should I do next?" "¿Qué hago ahora?" "What would be good to do in this repo?"
@@ -43,7 +90,7 @@ You load `brain-next`. You run `brain next --json --cwd <repo> --request "<the w
 
 User: "Save this as a flow." "Use sonnet for self-review." "Add the e2e tests to prepare-pr."
 
-You load `brain-next`. You edit or write the file in `flows/` and show the diff. You write a new flow only after the user agrees.
+You load `brain-next`. For a personal flow, write to `flows/` in the brain home. Edit the existing flow where it lives when the user asks for a change. Show the diff. A new flow needs the user's agreement. See the [flow format](../flows/README.md).
 
 ## Stress-test a plan
 
@@ -99,6 +146,18 @@ User: "Define the DoD." "Define el DoD." "When is this done?" "¿Cuándo está t
 
 You load `brain-dod` and follow it. Before a task changes files, you write the DoD of the task, one criterion per requirement, and ask the user to approve it. To close the task, you run `brain dod run` and `brain dod lint --done`. You say that the task is done only when the lint prints `ok`.
 
+For a small documentation task, a criterion can say “The repo has a nonempty README,” with `test -s README.md` as its check and `exit 0` as its pass condition. A user journey that needs a browser is a manual criterion. Name the page, the action, and the expected result, then record what happened and the tree printed by `brain dod run`.
+
+On a feature branch, the branch normally names the task. On the default branch, use an explicit task name. For example, from the repo root:
+
+```bash
+brain dod path --task update-readme
+brain dod run --task update-readme
+brain dod lint --task update-readme --done
+```
+
+If the command fails or a manual criterion has no evidence, the final lint fails. When code or tracked inputs change, run the checks again so the evidence belongs to the final tree.
+
 ## Review a page in the browser
 
 User: "Check the page on localhost:3000." "The layout looks wrong. Look at it."
@@ -109,7 +168,7 @@ You open the URL in this session with the `chrome-devtools` MCP server, not `plu
 
 User: "That only applies at work." "This is for my personal projects." "Is this rule global?"
 
-You run `brain scope`. You store the rule with the scope of the repo, or with `"*"` when it is about how the user works everywhere. You ask when it is unclear.
+You run `brain scope`. Use the repo's scope for a team rule. Use scope `"*"` for a rule that crosses scopes. Set the repo list separately, using `--repo "*"` when it should apply to every repo of that scope.
 
 ## Keep a rule
 
@@ -121,14 +180,14 @@ You load `brain-learn` and follow it. An explicit ask ("recuerda esto", "a parti
 brain premise add "RULE" --strength always --scope SCOPE --repo REPO --source memory/decisions/DATE-slug.md
 ```
 
-A correction without an explicit ask ("No, keep it in cluster-service") becomes a candidate, or a repeat of one:
+A correction without an explicit ask ("No, keep it in cluster-service") becomes a candidate, or a repeat of one. If it is new, add the candidate, then record the correction. If it already exists, record only the correction:
 
 ```bash
 brain premise add "RULE" --strength always --scope SCOPE --repo REPO --status candidate
 brain premise seen ID --repo REPO --origin correction
 ```
 
-You show the new line with `brain premise list`, with `--status candidate` for a candidate.
+Show the new line with `brain premise list`, with `--status candidate` for a candidate. `brain premise stats` flags a candidate as `ready` after two correction occurrences or three defect occurrences of the same kind on at least two distinct days. The agent asks before promotion. An explicit request to remember the same rule can promote it immediately.
 
 Ask only when the repo or the strength is unclear.
 
@@ -190,7 +249,7 @@ You run the `brain-home-refiner` agent. It changes nothing. It returns verified 
 
 User: "Do the repo rules contradict the brain?" "Audit the workspace."
 
-You load `brain-workspace-audit`. You run `brain workspace check`. You report broken skill links, version drift, name collisions, and rules that contradict, duplicate, or miss a premise. You do not edit a team repo.
+You load `brain-workspace-audit`. Run `brain workspace check` for broken skill links, version drift, and name collisions. Then compare repo instructions and skills with the applicable premises to find contradictions, duplicates, gaps, and stale references. Report the findings and proposed edits.
 
 ## Check repo skills against the brain
 
@@ -206,9 +265,9 @@ Each release holds the third-party skills. You run `brain update`, and you run `
 
 ## What you do not wait for
 
-| You might wait for                          | Do this instead                             |
-| ------------------------------------------- | ------------------------------------------- |
-| The user types `/brain-reviewer`            | Start the review when they ask for a review |
-| The user types `/brain-learn`               | Store the rule when they state one          |
-| The user types the `brain` command          | You run `brain`                             |
-| The user names a flow such as `self-review` | You pick the flow from the changed files    |
+| You might wait for | Do this instead |
+| --- | --- |
+| The user types `/brain-reviewer` | Start the review when they ask for a review |
+| The user types `/brain-learn` | Store the rule when they state one |
+| The user types the `brain` command | You run `brain` |
+| The user names a flow such as `self-review` | Show the matches and choose with the user based on their goal and repo state |

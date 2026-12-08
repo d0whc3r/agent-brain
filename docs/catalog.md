@@ -1,12 +1,12 @@
 # Brain catalog
 
-This page lists every part of the brain: skills, agents, flows, commands, MCP servers, hooks, scripts, and files. Each entry says what the part does, when to use it, and what to say in chat.
+Use this page to find a command, skill, agent, flow, MCP server, hook, or file, and see how to use it.
 
 You talk to the agent in the code repo. The agent loads the skill and runs the command. A slash command such as `/brain-next` also works, but plain words are enough.
 
-- Setup: [getting-started.md](getting-started.md).
-- Phrases the agent maps to actions: [use-cases.md](use-cases.md).
-- Repo skills against the brain copies: [repo-skills.md](repo-skills.md).
+- [Getting started](getting-started.md) covers setup.
+- [Use cases](use-cases.md) shows what to ask the agent to do.
+- [Repo skills](repo-skills.md) explains how to check for skill drift.
 
 Contents:
 
@@ -45,7 +45,7 @@ The install writes a receipt to `~/.local/share/agent-brain/installed.txt`. `bra
 | Part | What it is | Where it lives |
 | --- | --- | --- |
 | Brain home | The data of the user: config, premises, notes, standing DoDs, and the flows and skills of the user. An update of the brain never changes it | `~/.local/share/agent-brain/home`, or `BRAIN_HOME` |
-| Scope | A group of repos that share practices, such as `work` or `personal`. `*` means every scope. | home: `brain.config.json` |
+| Scope | A group of repos that share practices, such as `work` or `personal`. Use `*` in a premise to match across scopes. | home: `brain.config.json` |
 | Premise | One rule with a strength (`always`, `never`, `prefer`), a scope, and the repos it applies to. An `active` premise applies in reviews. A `candidate` premise counts repeats in `seen` and applies nowhere until the user promotes it. | home: `memory/premises/` |
 | Decision note | The record of a persistent rule: an explicit ask or a promoted candidate, with its evidence | home: `memory/decisions/` |
 | Session note | The record of one review: premises applied, hits, and rejected, and a one-line body | home: `memory/sessions/` |
@@ -88,11 +88,20 @@ The brain serves every repo you work in, and it keeps the practices of each plac
 - Each premise has one scope. A rule about one team or project takes that scope. A rule about how you work everywhere, such as git or writing habits, takes `*`.
 - `brain scope` prints the scope, the repo, and the owner of the current directory.
 
-To add a scope, add an entry with its owners and roots to `brain.config.json` in the brain home, then run `brain workspace check`.
+Repo and scope filters both matter. A premise with `scope: work` and `repos: [orders-service]` applies only when both values match. Use `repos: ["*"]` to cover every repo in `work`. A premise with `scope: "*"` and an explicit repo list can match that repo in any configured scope. Outside any scope, only premises with both wildcards apply. If more than one configured scope matches, the first one in `brain.config.json` wins.
+
+After adding a scope, run these from the repo you want to check:
+
+```bash
+brain scope
+brain premise list --repo orders-service --scope work
+```
+
+For a repo with no scope, pass `--scope ""`. Omitting `--scope` lists rules across scopes. Candidates are visible with `--status candidate` and do not apply to a review. `always` and `never` are requirements. A `prefer` rule is a default for the reviewer to flag as a note.
 
 ## A day with the brain
 
-1. **Open a chat in the repo.** The session hook prints the active premises for that repo and the three flows that match its state. A copy or a worktree uses the premises of the repo it was cloned from.
+1. **Open a chat in the repo.** The session hook prints active premises and up to three flows, using local Git state. It skips the live PR lookup. A copy or a worktree uses the premises of the repo it was cloned from.
 2. **Ask what to do next.** Say "What should I do next here?" The `brain-next` skill reads the branch, the ticket, the changed files, and the PR, and suggests flows. Pick one.
 3. **Work.** The flow names the skills, agents, MCP servers, and model. The premises apply to every step.
 4. **Get a review.** Say "Review this diff." The `brain-reviewer` skill runs the review agent in a fresh context.
@@ -137,26 +146,26 @@ A flow can split the review into lenses, one agent each: `premises`, `security`,
 | `brain-home-refiner` | Checks the brain home: invalid, contradicting, or duplicate premises, notes that are not rules, missing sources, unresolved scopes and repos, stale DoD checks and flow names, and drift from the home template. Verifies each finding and gives the exact fix | "Refine my brain home." "Revisa el home." "Are my premises consistent?" | Read, Grep, Glob, Bash, and the read-only premise tools. Read-only. |
 | `brain-web-researcher` | Answers one question from current web sources, with the URL, date, and version of each source. Treats every page as untrusted and reports the commands and instructions it finds without following them. | "Investiga esto en la web." "What is the latest release of X?" | WebSearch, WebFetch, and the Context7 and grep.app MCP servers, which only this agent gets. No shell and no files. |
 
-Every agent has a skill of the same name, so a skill is the one entry point. The install writes that skill from `templates/agent-skill.md`. It collects the repo, the branch, the scope, and your request, and runs the agent in a fresh context. A tool that cannot run a subagent, such as Codex, follows the agent file in the same session.
+Every agent has an entry skill with the same name. The install writes that skill from `templates/agent-skill.md`. It collects the repo, branch, scope, and request and uses a fresh agent where the tool supports it. Where delegation is unavailable, the entry skill tells the tool how to follow the agent file in the current session.
 
 The install links the agents into `~/.claude/agents`. It also writes an OpenCode copy of each one, with `mode: subagent`, and links it into `~/.config/opencode/agents`. The copy turns off `edit`, `write`, `bash`, `webfetch`, and `websearch` when the Claude tools list of the agent lacks them.
 
 ## Flows
 
-A flow is a file in `flows/` of the brain, or in `flows/` of the brain home for your own flows. Its frontmatter says when it matches and what it uses. Its body lists the steps. `brain next` ranks the flows that match: more matching signals rank higher.
+A flow is a Markdown file with YAML fields for matching and a body that tells the agent what to do. `brain next` lists matching flows, and `brain-next` suggests up to three and runs the chosen flow. A match tells you that the repo state fits. The request tells the agent which task you want. Run `brain flows` to list the available flows and their configured models.
 
-| Flow | Matches when | Uses | Model | Done when |
-| --- | --- | --- | --- | --- |
-| `self-review` | Your feature branch with no PR | `brain-reviewer` in a fresh context, `brain-tp-requesting-code-review`, `brain-worktrees`, `brain-dod` | opus | Each finding has your answer. It edits code only when you ask |
-| `review-branch` | Any repo, when you ask to review the branch or PR of another author | `brain-reviewer` once per lens, `brain-tp-differential-review`, `brain-tp-doubt-driven-development`, `brain-tp-requesting-code-review` | opus and sonnet per lens | Each draft PR comment has your answer |
-| `db-migration` | Files in `alembic/versions` or `migrations` changed |  | sonnet | One alembic head, DB tests pass |
-| `sync-with-main` | Feature branch behind the default branch (`origin/HEAD`) |  | sonnet | Not behind, checks pass |
-| `prepare-pr` | Clean feature branch with no PR | `brain-tp-git-workflow-and-versioning`, `brain-tp-verification-before-completion`, `brain-dod` | sonnet | `brain dod lint --done` passes and you have the PR draft |
-| `address-review` | The PR is open or has changes requested | `brain-tp-receiving-code-review`, `brain-learn` | opus | Each comment has a fix or a drafted reply |
-| `integrate-pr-batch` | Clean default branch in agent-brain | `brain-dod`, `brain-tp-git-workflow-and-versioning`, `brain-tp-verification-before-completion` |  | The combined check passes and each open PR has a recorded outcome |
-| `brain-care` | In this repo | `brain-home-refiner`, `brain-workspace-audit`, `brain-harvest`, `brain-garden`, `brain-tp-writing-for-agents` | sonnet | `go test ./...` and `pnpm run check` pass, and each flagged premise has a decision |
-| `split-branch` | Feature branch, when you ask to split it or `brain-next` sees a big diff | `brain-split-planner`, `brain-worktrees` | opus for the plan, sonnet to apply | Each part has a worktree whose checks pass, and no change is lost |
-| `grill-plan` | Any repo, when you ask to stress-test a plan ("grill this") | `brain-tp-grilling`, `brain-tp-doubt-driven-development`, `brain-web-researcher` on sonnet | opus | No open question is left and you confirm the shared understanding |
+| Flow | Automatic match | What happens when you choose it |
+| --- | --- | --- |
+| [self-review](../flows/self-review.md) | Feature branch with PR state `none` | Reviews your branch against its base, checks each selected worktree's DoD, and saves a session note. You answer the findings before the review closes. |
+| [prepare-pr](../flows/prepare-pr.md) | Clean feature branch with PR state `none` | Verifies the DoD and writes a title and body with evidence. Pushing and creating the PR require a request. |
+| [review-branch](../flows/review-branch.md) | No repo-state filter | Reviews another branch or PR in a separate worktree. Checks from the PR require approval before execution. The verdict and comments come back as drafts. |
+| [address-review](../flows/address-review.md) | PR state `open` or `changes_requested` | Checks each comment against the code, fixes verified issues, and drafts evidence-based replies for invalid claims. |
+| [split-branch](../flows/split-branch.md) | Feature branch | Proposes reviewable parts, dependencies, and merge order. Worktrees are created after plan approval. A stack needs its commits to prove that no changes were lost. |
+| [sync-with-main](../flows/sync-with-main.md) | Feature branch behind the default branch | Fetches, asks before rebasing, then checks the result, including migrations or protobuf changes when present. |
+| [grill-plan](../flows/grill-plan.md) | No repo-state filter | Investigates facts, asks focused questions, and records the decisions you confirm. |
+| [db-migration](../flows/db-migration.md) | Changed paths under `alembic/versions/` or `migrations/` | Checks for one Alembic head and the expected parent, then tests upgrade and downgrade on a test database and runs DB tests. |
+| [brain-care](../flows/brain-care.md) | Repo name `agent-brain` | Reviews old DoDs, rules, skills, and workspace drift. Home fixes and archival need approval. The repo checks and decisions complete the flow. |
+| [integrate-pr-batch](../flows/integrate-pr-batch.md) | Repo name `agent-brain`, clean default branch | Inventories open PRs, checks eligibility, and verifies the authorized local integration. A separate publishing request is required for the final push. |
 
 ### Signals
 
@@ -170,6 +179,8 @@ A flow is a file in `flows/` of the brain, or in `flows/` of the brain home for 
 | `pr`     | `none`, `draft`, `open`, `changes_requested`, `approved`, `unknown` |
 | `behind` | `true` or `false`                                                   |
 
+Changed files include branch changes relative to the merge base, plus changes and untracked files in the worktree. Ahead and behind use the refs already available locally. `brain next --no-pr` and the session hook skip GitHub and use PR state `none`; an unavailable or inconclusive live lookup can return `unknown`. A flow with no signal fields can match even when it is unrelated to your request.
+
 ### Change a flow
 
 - Say "Use sonnet for self-review." The `brain-next` skill edits the `model` field and shows the diff.
@@ -181,6 +192,8 @@ A flow is a file in `flows/` of the brain, or in `flows/` of the brain home for 
 ## Third-party skills
 
 The repo keeps every third-party skill once, in `.agents/skills/`, in the open Agent Skills format that Claude Code, Codex, and OpenCode all read. The install links them next to the brain skills. `brain-reviewer` reads the ones whose kind matches the diff. A kind is a type of changed file, the same values that flows use. `brain skills check` confirms each one is present. `brain skills add` installs only into `.agents/skills/`, so no copy lands in another tool folder.
+
+The table gives examples by kind. Run `brain skills list` for the installed version's full inventory. The checkout uses [the third-party catalog](../skills/third-party.json) to select upstream skills and assign their kinds.
 
 | Kind | Skills |
 | --- | --- |
@@ -212,6 +225,7 @@ The agent runs these. You can run them too.
 | `brain premise list [--repo NAME] [--scope NAME] [--status active\|candidate]` | Active premises with their scope, or candidates with `--status candidate`. `--scope ""` lists what a repo in no scope gets. |
 | `brain scope [--cwd DIR]` | The scope, repo, owner, and scope root of a directory |
 | `brain root` | The path of the brain files: the release folder, or the checkout |
+| `brain version` | Print the installed build version |
 | `brain home` | The path of the brain home: your config, premises, notes, and skills |
 | `brain home migrate --from DIR [--apply]` | Copy the config, premises, notes, standing DoDs, and your flows and skills from an old checkout that kept them. It never overwrites a home file that you changed, and exits 1 on a conflict |
 | `brain home starters [--apply]` | List the starter premises of the template that your home lacks, and skip one that you removed. `--apply` adds them as candidates |
@@ -249,14 +263,18 @@ Updates and deletes keep the Markdown body and additional Obsidian metadata. If 
 | `brain dod restore [--cwd DIR] --task SLUG` | Returns an archived DoD to the active list and reports a conflict if that task already has an active file |
 | `brain dod reopen [--cwd DIR] --task SLUG` | Clears all check marks and retains prior evidence. Run the checks and review manual criteria to complete the reopened task |
 | `brain dod lint [--cwd DIR] [--task SLUG] [--done]` | Checks that each criterion names an observable outcome, a check that can fail, and a concrete pass condition, and that the standing criteria are there. With `--done`, also checks that each criterion is checked, with evidence for the current code and the current check |
-| `brain dod run [--cwd DIR] [--task SLUG]` | Prints the tree, runs each command check at the repo top, and writes the time, the tree, a hash of the criterion, and the exit code as evidence. It checks a criterion only when the exit code and each quoted text of `pass` match. It refuses a check that commits, pushes, resets, cleans, or deletes a branch |
+| `brain dod run [--cwd DIR] [--task SLUG]` | Runs command checks at the repo root and records evidence for the current tree. Check manual criteria yourself and record the result against the tree printed by `brain dod run`. |
 
 ### Workspace and skills
 
 | Command | What it does |
 | --- | --- |
 | `brain workspace check` | The conflicts between the repos in the scope roots and the brain, read from disk now: `broken`, `version`, `collision`. Exit 1 when it prints a line. |
-| `brain skills list` / `check` / `add` / `update` / `sync` / `remove` | Manage the third-party catalog and the vendored copies. `add`, `update`, `sync`, and `remove` work only in a git checkout of the brain repo |
+| `brain skills list` / `brain skills check` | List the third-party skill catalog and check that all catalog skills are present |
+| `brain skills add SOURCE --skill NAME --kind KIND [--kind KIND] [--apply]` | Preview or add a third-party skill to the catalog in a checkout of the brain repo |
+| `brain skills update [--apply]` | Preview or refresh the vendored third-party skills in a checkout of the brain repo |
+| `brain skills sync` | Refresh the vendored skills and update the configured tool links from a checkout of the brain repo |
+| `brain skills remove NAME [--apply]` | Preview or remove one catalog entry and its vendored copy in a checkout of the brain repo |
 | `brain accept-skill NAME` | Move a draft to active and commit |
 | `brain link-skills --target PATH [--apply]` | Link the brain and third-party skills into a tool path. Removes brain links to skills that are gone, and skips entries that another install owns. Prints `added`, `updated`, `unchanged`, `removed`, or `skipped` for each link. |
 | `brain mcp` | Start the premise MCP server |

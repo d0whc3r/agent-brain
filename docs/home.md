@@ -1,11 +1,11 @@
 # Brain home: setup, sync, and updates
 
-The brain home is a git repo of your own. It holds your data: `brain.config.json`, your premises and notes, the standing DoD of each repo, and your own flows and skills. The brain release holds only code. An update of the code never changes your home, and git keeps the home the same on each machine.
+The brain home is your private Git repo for `brain.config.json`, premises, notes, standing DoDs, flows, and skills. Sync it to share those files between machines. Update the brain separately to get new code while keeping your existing home files.
 
 What you do:
 
 - Keep the home in a private git repo, and install each machine with `--home-repo <url>`.
-- Run `brain home sync` after a change. It commits, pulls, and pushes the home. Each new session pulls the home in the background.
+- Run `brain home sync` when you want to commit and share changes to your home. A configured session hook can fast-forward it in the background.
 - Update the brain with `brain update --apply`. It downloads the latest release, then runs `brain install`.
 
 Contents:
@@ -24,10 +24,10 @@ Contents:
 2. Install the brain with your home repo:
 
    ```bash
-   curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --home-repo git@github.com:<you>/my-brain-home.git
+   curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --home-repo git@github.com:YOUR-USER/my-brain-home.git
    ```
 
-   The install clones the empty repo into `~/.local/share/agent-brain/home`, and fills it from the template: a config with no scopes, the folders for your notes, and starter premises as candidates.
+   Replace `YOUR-USER` with your GitHub user. The installer clones the empty repo into `~/.local/share/agent-brain/home`, and fills it from the template: a config with no scopes, the folders for your notes, and starter premises as candidates.
 
 3. Add your scopes to `brain.config.json` in the home. The [catalog](catalog.md#scopes) shows the format.
 4. List the starter premises with `brain premise list --status candidate`, and run `brain premise promote ID` for each one you want.
@@ -40,7 +40,7 @@ Contents:
 When an earlier install created the home with no remote, connect it to your empty repo instead of steps 1 and 2:
 
 ```bash
-git -C "$(brain home)" remote add origin git@github.com:<you>/my-brain-home.git
+git -C "$(brain home)" remote add origin git@github.com:YOUR-USER/my-brain-home.git
 brain home sync
 ```
 
@@ -49,10 +49,10 @@ brain home sync
 Install the brain with the same home repo:
 
 ```bash
-curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --home-repo git@github.com:<you>/my-brain-home.git
+curl -fsSL https://d0whc3r.github.io/agent-brain/install.sh | bash -s -- --home-repo git@github.com:YOUR-USER/my-brain-home.git
 ```
 
-On a machine that has the brain already, run `brain install --home-repo git@github.com:<you>/my-brain-home.git`.
+On a machine that has the brain already, run `brain install --home-repo git@github.com:YOUR-USER/my-brain-home.git`. Substitute the same URL on both machines. Verify it with `brain home` and `git -C "$(brain home)" remote get-url origin`.
 
 The install clones your home with every premise, note, standing DoD, flow, and skill. It adds no starter premises to a home that has data. Start a new chat session to load the premises.
 
@@ -65,8 +65,8 @@ The install clones your home with every premise, note, standing DoD, flow, and s
 Run `brain home sync` after a change, or ask the agent to sync the brain. Claude Code asks you before the agent runs it. The command does four things:
 
 1. It commits each change under the top-level paths of `templates/home`, with the message `brain: sync from <host>`. It names each other new, changed, or deleted file in a warning and does not commit it.
-2. It rebases the commits on `origin`. A change that it did not commit stays in the work tree.
-3. It pushes them.
+2. It fetches `origin` and rebases onto the upstream branch when one exists. Files outside the home layout stay in the working tree and can block a rebase.
+3. It pushes local commits when there are any, setting the upstream on the first push to an empty origin.
 4. It checks the premises, as `brain premise check` does.
 
 The session hook of Claude Code, Codex, OpenCode, and agy starts `git pull --ff-only` of the home at the start of each session, and does not wait for it. When both machines have new commits, that pull changes nothing, and `brain home sync` rebases them.
@@ -94,9 +94,13 @@ brain home sync
 
 `brain home sync` prints `ok: N premises` when every premise is valid. A new session loads the pulled premises. An open session keeps the premises that it printed at the start, but `premise_list` reads the files on each call.
 
+### Example: use the same work rule on two machines
+
+On the first machine, open the code repo and say “Remember this for our `work` scope: validate the order ID before looking it up.” Confirm the scope and repo list. The agent writes the premise in the brain home. After you ask it to sync, `brain home sync` commits and pushes the rule. On the second machine, sync or let the configured session hook fast-forward the home, then open the code repo and check `brain scope` and `brain premise list --repo orders-service --scope work`. If the rule is missing, check that `brain home` points to the intended clone and that the code repo resolves to `work` on both machines.
+
 ## Update the brain
 
-An update changes only the code. Run it on each machine:
+Update the installed release on each machine:
 
 ```bash
 brain update
