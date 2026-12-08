@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/d0whc3r/agent-brain/compare/v0.7.0...v0.8.0) (2026-12-08)
+
+
+### Features
+
+* add PR batch and DoD maintenance workflows ([6c5e979](https://github.com/d0whc3r/agent-brain/commit/6c5e97914eac6bfb442769bc37e4a582249cec18))
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/modelcontextprotocol/go-sdk to v1.9.1 ([8f36f25](https://github.com/d0whc3r/agent-brain/commit/8f36f2521d7a0e7c0399fd8dd576cf10aec24a4a))
+
 ## [0.7.0](https://github.com/d0whc3r/agent-brain/compare/v0.6.1...v0.7.0) (2026-12-07)
 
 
