@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.0](https://github.com/d0whc3r/agent-brain/compare/v0.8.0...v0.9.0) (2026-12-10)
+
+
+### Features
+
+* add searchable documentation to GitHub Pages ([3b25b7f](https://github.com/d0whc3r/agent-brain/commit/3b25b7fc3dfaad790092f48377fa6c5709a68772))
+* **agents:** add ub-mode checks to brain-reviewer ([407e721](https://github.com/d0whc3r/agent-brain/commit/407e721399c9132e9d5d9aceee50fb4003969451))
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/google/jsonschema-go to v0.4.4 ([e519b19](https://github.com/d0whc3r/agent-brain/commit/e519b195b54c29d6d4f4276fcb5325d4897a5d70))
+* **deps:** update module golang.org/x/text to v0.45.0 ([1f69c40](https://github.com/d0whc3r/agent-brain/commit/1f69c408e9bcafbfac11097486f1e58ee66ff1b7))
+
 ## [0.8.0](https://github.com/d0whc3r/agent-brain/compare/v0.7.0...v0.8.0) (2026-12-08)
 
 
