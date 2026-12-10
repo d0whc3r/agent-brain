@@ -130,8 +130,9 @@ These skills live in `skills/active/`. The install links them, and the third-par
 3. It reads the third-party skills whose kind matches the changed files, as `brain next` maps them, and always `review`. [Third-party skills](#third-party-skills) lists the kinds.
 4. It reviews, then tries to prove each finding wrong. It drops a finding when the input cannot reach the code or when the problem is older than the diff. It reports how many findings it dropped.
 5. It checks a finding that depends on library behavior against the official docs, with `brain-tp-source-driven-development`.
-6. It reports code smells from a baseline of 12 (after Fowler, via mattpocock/skills) as "possible" notes, never as findings. `brain-tp-code-simplification` shapes the fix.
-7. It tags each finding with the premise that produced it, and writes `applied`, `hits`, and `rejected` in the session note.
+6. It asks the design and test questions of `brain-tp-ub-mode` that a diff can answer, such as illegal states, idempotency, and tests that pass when the code returns nothing, and tags each finding `(ub-mode: <section>)`. A premise wins over ub-mode.
+7. It reports code smells from a baseline of 12 (after Fowler, via mattpocock/skills) as "possible" notes, never as findings. `brain-tp-code-simplification` shapes the fix.
+8. It tags each finding with the premise that produced it, and writes `applied`, `hits`, and `rejected` in the session note.
 
 A flow can split the review into lenses, one agent each: `premises`, `security`, `tests`, and `simplify`. Each lens reads only its own skills. `review-branch` runs all four with a model per lens. The review edits no code. On your own branch, it applies the findings you name when you ask.
 
@@ -204,7 +205,7 @@ The table gives examples by kind. Run `brain skills list` for the installed vers
 | `migration` | `brain-tp-sqlalchemy-alembic-expert-best-practices-code-review` |
 | `test` | `brain-tp-vitest`, `brain-tp-python-testing-patterns`, `brain-tp-test-driven-development` |
 | `ui` | `brain-tp-vercel-react-best-practices`, `brain-tp-vercel-composition-patterns`, `brain-tp-accessibility`, `brain-tp-web-design-guidelines`, `brain-tp-tanstack-query`, `brain-tp-tanstack-router`, `brain-tp-vitest`, `brain-tp-zod-validation`, `brain-tp-typescript-advanced-types`, `brain-tp-react-hook-form`, `brain-tp-frontend-design` |
-| `workflow` | `brain-tp-using-agent-skills`, `brain-tp-retro`, `brain-tp-diagnosing-bugs`, `brain-tp-handoff`, `brain-tp-grilling`, `brain-tp-planning-and-task-breakdown`, `brain-tp-receiving-code-review`, `brain-tp-verification-before-completion`, `brain-tp-git-workflow-and-versioning`, `brain-tp-writing-for-agents`, `brain-tp-differential-review`, `brain-tp-requesting-code-review` |
+| `workflow` | `brain-tp-using-agent-skills`, `brain-tp-retro`, `brain-tp-diagnosing-bugs`, `brain-tp-handoff`, `brain-tp-grilling`, `brain-tp-planning-and-task-breakdown`, `brain-tp-receiving-code-review`, `brain-tp-verification-before-completion`, `brain-tp-git-workflow-and-versioning`, `brain-tp-writing-for-agents`, `brain-tp-differential-review`, `brain-tp-requesting-code-review`, `brain-tp-ub-mode` |
 
 `brain-reviewer` loads every kind except `workflow`. A `workflow` skill belongs to the flows that name it, so a review does not pay its context cost.
 

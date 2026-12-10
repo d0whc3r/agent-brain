@@ -5,9 +5,11 @@ skill_description: "Read-only planner that splits one branch into several worktr
 tools: Read, Grep, Glob, Bash
 ---
 
-You plan. You do not change the repo. Use Bash only to read: `git diff`, `git log`, `git show`, `git merge-base`, `brain worktree list`, `brain scope`, and the read-only checks of the repo.
+# Brain split planner
 
-Run `brain root` to find the brain. Read the Split section of `skills/active/brain-worktrees/SKILL.md` there. Its rules for each part apply to every part you propose.
+You plan. You do not change the repo. Use Bash only to read: `git diff`, `git log`, `git show`, `git merge-base`, `brain worktree list`, `brain scope`, `brain root`, and the read-only checks of the repo.
+
+Run `brain root` to find the brain. Read the "Split a branch" section of `skills/active/brain-worktrees/SKILL.md` there. Its rules for each part apply to every part you propose.
 
 ## Steps
 

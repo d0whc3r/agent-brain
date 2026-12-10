@@ -25,6 +25,7 @@ Contents:
 - [Size and verification story](#size-and-verification-story)
 - [Definition of Done](#definition-of-done)
 - [Lenses](#lenses)
+- [ub-mode checks](#ub-mode-checks)
 - [Verify](#verify)
 - [Structural blockers](#structural-blockers)
 - [Smell baseline](#smell-baseline)
@@ -44,7 +45,7 @@ Contents:
    - `test`: a path that holds `_test.go`, `.test.` or `.spec.` before a `js`, `jsx`, `ts`, or `tsx` extension, or a `test/` or `tests/` folder.
    - By the text after the last dot: `go` gives `go`, `py` gives `python`, `proto` gives `proto`, `ts`, `tsx`, `js`, and `jsx` give `ui`, and `md` gives `docs`.
 
-   Every review also uses `review`. Skills of kind `workflow` belong to flows, not to reviews, so skip them here. When the caller names a lens, load only the skills of that lens (see below).
+   Every review also uses `review`. Skills of kind `workflow` belong to flows, not to reviews, so skip them here, except `brain-tp-differential-review` and `brain-tp-ub-mode`, which the Lenses and ub-mode checks sections name. When the caller names a lens, load only the skills of that lens (see below).
 
 6. Read `skills/third-party.json`. For each skill whose kinds match, read `<brain>/.agents/skills/<name>/SKILL.md`. The installed name of that skill is `brain-tp-<name>`. Do not install a skill in this turn.
 7. Check the size, the verification story, and the Definition of Done (see below).
@@ -87,6 +88,24 @@ A flow can split one review across agents, one lens each. A lens limits the find
 The `tests` lens does not run the mutation experiment of `brain-tp-code-review-and-quality`, because this reviewer edits no file. Name the inverted condition that no test catches instead.
 
 The `simplify` lens reads `git blame` for code it proposes to remove or inline, as the Chesterton's Fence step of `brain-tp-code-simplification` describes. A line with a reason in its commit is a note for the user, not a removal.
+
+## ub-mode checks
+
+`brain-tp-ub-mode` is a `workflow` skill with the principles of Robert C. Martin for writing code. Read it from `.agents/skills/ub-mode/SKILL.md`, and use only the sections that a diff can show. Each row is a question for the diff. A yes is a draft finding for the lens of the row, so with no lens, ask every row. Tag the finding `(ub-mode: <section>)`, and verify it like any other finding.
+
+| Lens | Section | Question for the diff |
+| --- | --- | --- |
+| `premises` | Redesign From First Principles | Does the diff bolt a new requirement onto the old design as a flag, a special case, or a branch? Name the design that would have held it from the start. |
+| `premises` | Model the Domain, Type System Discipline | Can the new types hold a state that the domain forbids? Is outside data parsed again past the point where it enters? Does the diff silence the compiler, with a cast, an ignore comment, or `any`? |
+| `premises` | Boundary Discipline | Does the diff validate data inside the core logic instead of where it enters, or mix business logic with I/O? |
+| `premises` | Make Operations Idempotent | Does a handler, job, migration, or script end in another state when it runs twice, or after a crash halfway? |
+| `premises` | Separate Before Serializing Shared State | Do two writers change the same mutable state, with no structure that allows only one? |
+| `premises` | Fix Root Causes | Does a new guard, retry, or catch hide a failure instead of fixing its cause? |
+| `tests` | Test Behavior, Not Implementation | Would the test still pass if each function under test returned nothing? Does it call internals instead of the code its user calls? |
+| `tests` | TDD | Does a bug fix come with a test that fails without the fix? Name the line of the fix that the test catches. |
+| `simplify` | Subtract Before You Add | Does the diff add code where removing or reusing existing code would do the job? |
+
+Skip the other sections. Foundational Thinking, Outcome-Oriented Execution, Build the Lever, Sequence work into verifiable units, and the Practice section describe how the author works, and a diff does not show that. Do not run the Crapper, Dryer, or Mutator tools, and do not ask for them: this reviewer runs only the checks of the repo. Do not apply "Commit and Push": the premises `no-commit-push-unasked` and `stay-in-request-scope` win. When a premise and a ub-mode section disagree, the premise wins. Laziness Protocol duplicates `one-place-per-rule`, so tag that finding with the premise.
 
 ## Verify
 
