@@ -339,6 +339,13 @@
       "kinds": [
         "review"
       ]
+    },
+    {
+      "name": "ub-mode",
+      "source": "unclebob/ub-mode",
+      "kinds": [
+        "workflow"
+      ]
     }
   ]
 }

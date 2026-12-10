@@ -9,7 +9,7 @@
       "sourceType": "github"
     },
     "api-and-interface-design": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "f8cb4ee59fe787bf94bfe40086ca4652d3cb738e16805d10acca2da3b80a001e",
       "installMode": "copy",
       "skillPath": "skills/api-and-interface-design/SKILL.md",
@@ -17,15 +17,15 @@
       "sourceType": "github"
     },
     "code-review-and-quality": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
-      "computedHash": "c04b5cb0f38ea3aec41b0219478124a9b38d467c3cecd82cdf0ad694d9403628",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "d194f30f7805e809def17a0160bf0728a38dcf4e72aaca42a03b9c0bcebe0296",
       "installMode": "copy",
       "skillPath": "skills/code-review-and-quality/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
     "code-simplification": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "48e59225ea45232623e47d35d4ac6028fb2f37a9fbbc0563313d67bab448f664",
       "installMode": "copy",
       "skillPath": "skills/code-simplification/SKILL.md",
@@ -33,7 +33,7 @@
       "sourceType": "github"
     },
     "deprecation-and-migration": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "0f86b1fd18c377eb69fd1991046d49f0a848bd32f7318d1399020b79a6391cec",
       "installMode": "copy",
       "skillPath": "skills/deprecation-and-migration/SKILL.md",
@@ -41,7 +41,7 @@
       "sourceType": "github"
     },
     "diagnosing-bugs": {
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
       "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
       "installMode": "copy",
       "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
@@ -49,7 +49,7 @@
       "sourceType": "github"
     },
     "differential-review": {
-      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
       "computedHash": "41b93cf300a463adf697abb9467fc281fd0b6cdadee1092db8f11619e9be4362",
       "installMode": "copy",
       "skillPath": "plugins/differential-review/skills/differential-review/SKILL.md",
@@ -57,7 +57,7 @@
       "sourceType": "github"
     },
     "doubt-driven-development": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "3369c97f3c95f4bec25a956d54b86b19241e2dcf93b8f1c83bdc5bd2c07351b6",
       "installMode": "copy",
       "skillPath": "skills/doubt-driven-development/SKILL.md",
@@ -73,7 +73,7 @@
       "sourceType": "github"
     },
     "find-skills": {
-      "commit": "e097e34892e30a76539f93a228a84a321321c2f7",
+      "commit": "2e23a462e251c5a93cb136196e6b01be07e3e748",
       "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
       "installMode": "copy",
       "skillPath": "skills/find-skills/SKILL.md",
@@ -81,7 +81,7 @@
       "sourceType": "github"
     },
     "frontend-design": {
-      "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "installMode": "copy",
       "skillPath": "skills/frontend-design/SKILL.md",
@@ -89,8 +89,8 @@
       "sourceType": "github"
     },
     "git-workflow-and-versioning": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
-      "computedHash": "860b88bf82d823eaed15b9b9fa9ce4273f94c7bdcf3aeaa3e6649eb578763d4b",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "a00e8bdb4e12994975be3b36574a079d9ed5dafba96131cc9100526b79b874a5",
       "installMode": "copy",
       "skillPath": "skills/git-workflow-and-versioning/SKILL.md",
       "source": "addyosmani/agent-skills",
@@ -177,23 +177,23 @@
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
       "installMode": "copy",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "handoff": {
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "computedHash": "f60a2c3688379b7a306b3a7b8dd4120eab39da44c74fa2cb62d6424935f04aa7",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "computedHash": "1b0bcb3a4fc86b2fd3ced50146d519ae7a244097b56c9ae5c806e81654fddafb",
       "installMode": "copy",
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "observability-and-instrumentation": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "3720071b84c8ee80bd5649dbc66da14a5a7b94262c672ca56bcb5b7480b463c4",
       "installMode": "copy",
       "skillPath": "skills/observability-and-instrumentation/SKILL.md",
@@ -201,15 +201,15 @@
       "sourceType": "github"
     },
     "performance-optimization": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
-      "computedHash": "5408f84feeed8c4e5abf5ee6b557e6d4e22a838c95e9d98bf64f49f4d1d16c7e",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "805ec07fe8c65b5d13cdece88c33174532e3f6a985587c39f321889198d51053",
       "installMode": "copy",
       "skillPath": "skills/performance-optimization/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
     "planning-and-task-breakdown": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "fcce61a29cf1364e78761639c0eaddd97c033e64531749f62b000c9d0a257f21",
       "installMode": "copy",
       "skillPath": "skills/planning-and-task-breakdown/SKILL.md",
@@ -217,7 +217,7 @@
       "sourceType": "github"
     },
     "protobuf": {
-      "commit": "5c08b2ad3f211f42207f273f0505361cc8b586a7",
+      "commit": "f11bef1ff2c5f718ff40bff422702945b296e4d0",
       "computedHash": "a8bd184701da945e6748c9c6e19bef762eecaf99c0005b593d657fa35f2bdeab",
       "installMode": "copy",
       "skillPath": "plugins/protobuf/skills/protobuf/SKILL.md",
@@ -225,7 +225,7 @@
       "sourceType": "github"
     },
     "python-testing-patterns": {
-      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
       "computedHash": "8113c05a831d4872c9294b0df26a335c09af423ee2e23d8b9b6817b300d96796",
       "installMode": "copy",
       "skillPath": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
@@ -257,15 +257,15 @@
       "sourceType": "github"
     },
     "retro": {
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "computedHash": "e260aefb7b75b3548a3ee9883afbf8808e521f2e86feec92399617894f83b7c2",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "computedHash": "b8a9784599cae6ee8fcb214ae02ed857a1b36503ea1bc82bbe9fd8c149a87aaf",
       "installMode": "copy",
       "skillPath": "skills/engineering/retro/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "security-and-hardening": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "208e6266166f4a97792a391487f8df528c6a02ad70a0a86ada699836b2a70730",
       "installMode": "copy",
       "skillPath": "skills/security-and-hardening/SKILL.md",
@@ -273,7 +273,7 @@
       "sourceType": "github"
     },
     "skill-creator": {
-      "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "2d7f889e6ae93c6c27d699856942c336b5b8644537496987d5571043d059b1dc",
       "installMode": "copy",
       "skillPath": "skills/skill-creator/SKILL.md",
@@ -281,8 +281,8 @@
       "sourceType": "github"
     },
     "source-driven-development": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
-      "computedHash": "60cff6e7bfaeebf37929399786730b260ea0441b23e1a05fdb4d7244eac3fae4",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "7ea94f5b906ddc3d02ee198fe73aa255b1b15cc2c5af3cc85147d4f2e86a0781",
       "installMode": "copy",
       "skillPath": "skills/source-driven-development/SKILL.md",
       "source": "addyosmani/agent-skills",
@@ -313,7 +313,7 @@
       "sourceType": "github"
     },
     "test-driven-development": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "521e792df0e2def3e38141e5336fe642e1f3bda1991a4b8e7b7be131d9e4a113",
       "installMode": "copy",
       "skillPath": "skills/test-driven-development/SKILL.md",
@@ -321,15 +321,23 @@
       "sourceType": "github"
     },
     "typescript-advanced-types": {
-      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
       "computedHash": "34c5b3863fde1fc85981ac583ecaf0140471b374d0b7002ac5bc0bea2cf38b24",
       "installMode": "copy",
       "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
       "source": "wshobson/agents",
       "sourceType": "github"
     },
+    "ub-mode": {
+      "commit": "3da62bf3fcfd2034de41f30d920d2739e566171f",
+      "computedHash": "e0ab965e4367a86ece58520732a16d1a9bd4d5dcca3f49aabd440c7a01d300f0",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "unclebob/ub-mode",
+      "sourceType": "github"
+    },
     "using-agent-skills": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "741fa4facdd7970231184d621f4c5eaa5c52dedc3cf53e87b25f9daf4873d2cc",
       "installMode": "copy",
       "skillPath": "skills/using-agent-skills/SKILL.md",
@@ -361,7 +369,7 @@
       "sourceType": "github"
     },
     "vitest": {
-      "commit": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
       "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
       "installMode": "copy",
       "skillPath": "skills/vitest/SKILL.md",
@@ -377,7 +385,7 @@
       "sourceType": "github"
     },
     "writing-for-agents": {
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
       "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
       "installMode": "copy",
       "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
