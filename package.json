@@ -12,7 +12,7 @@
     "skills:update": "BRAIN_ROOT=\"$PWD\" go run ./cmd/brain skills sync"
   },
   "devDependencies": {
-    "@astrojs/starlight": "0.43.2",
+    "@astrojs/starlight": "0.43.3",
     "astro": "7.5.0",
     "oxfmt": "0.82.0"
   },
