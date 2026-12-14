@@ -41,7 +41,7 @@
       "sourceType": "github"
     },
     "diagnosing-bugs": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
       "installMode": "copy",
       "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
@@ -73,7 +73,7 @@
       "sourceType": "github"
     },
     "find-skills": {
-      "commit": "2e23a462e251c5a93cb136196e6b01be07e3e748",
+      "commit": "5a6667828c196eb777dd1dc55189464b6f08a333",
       "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
       "installMode": "copy",
       "skillPath": "skills/find-skills/SKILL.md",
@@ -177,7 +177,7 @@
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
       "installMode": "copy",
       "skillPath": "skills/productivity/grilling/SKILL.md",
@@ -185,7 +185,7 @@
       "sourceType": "github"
     },
     "handoff": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "computedHash": "1b0bcb3a4fc86b2fd3ced50146d519ae7a244097b56c9ae5c806e81654fddafb",
       "installMode": "copy",
       "skillPath": "skills/productivity/handoff/SKILL.md",
@@ -225,7 +225,7 @@
       "sourceType": "github"
     },
     "python-testing-patterns": {
-      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
       "computedHash": "8113c05a831d4872c9294b0df26a335c09af423ee2e23d8b9b6817b300d96796",
       "installMode": "copy",
       "skillPath": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
@@ -241,7 +241,7 @@
       "sourceType": "github"
     },
     "receiving-code-review": {
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "computedHash": "528d336858d6f7d22cfcb887a249409ce682cb7d37a939cb15a82f2576a35876",
       "installMode": "copy",
       "skillPath": "skills/receiving-code-review/SKILL.md",
@@ -249,15 +249,15 @@
       "sourceType": "github"
     },
     "requesting-code-review": {
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "computedHash": "32bcc25e8c3315d0150f646ee0067c9d4bfbc7719c34012db9c202e17cce8a14",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "06427b61d50100719795e9376c9f001a2b7fc94ad6cf1053c89ea1b73c231790",
       "installMode": "copy",
       "skillPath": "skills/requesting-code-review/SKILL.md",
       "source": "obra/superpowers",
       "sourceType": "github"
     },
     "retro": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "computedHash": "b8a9784599cae6ee8fcb214ae02ed857a1b36503ea1bc82bbe9fd8c149a87aaf",
       "installMode": "copy",
       "skillPath": "skills/engineering/retro/SKILL.md",
@@ -321,8 +321,8 @@
       "sourceType": "github"
     },
     "typescript-advanced-types": {
-      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "computedHash": "34c5b3863fde1fc85981ac583ecaf0140471b374d0b7002ac5bc0bea2cf38b24",
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "computedHash": "4ec5abb7c8d48abd6dfea0c4acd9816b5e114ac4c8da9be0fdac68bed92e9abf",
       "installMode": "copy",
       "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
       "source": "wshobson/agents",
@@ -345,23 +345,23 @@
       "sourceType": "github"
     },
     "vercel-composition-patterns": {
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "b65525acaa709f7565aefd21d5def822cb4169cb1e78cd0e4fef630f084ff088",
       "installMode": "copy",
       "skillPath": "skills/composition-patterns/SKILL.md",
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
       "installMode": "copy",
       "skillPath": "skills/react-best-practices/SKILL.md",
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
     "verification-before-completion": {
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319",
       "installMode": "copy",
       "skillPath": "skills/verification-before-completion/SKILL.md",
@@ -369,7 +369,7 @@
       "sourceType": "github"
     },
     "vitest": {
-      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
+      "commit": "816b8d1a39fb785ebfc3a4f37fa0f3eab759e2eb",
       "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
       "installMode": "copy",
       "skillPath": "skills/vitest/SKILL.md",
@@ -377,7 +377,7 @@
       "sourceType": "github"
     },
     "web-design-guidelines": {
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
       "installMode": "copy",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
@@ -385,7 +385,7 @@
       "sourceType": "github"
     },
     "writing-for-agents": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
       "installMode": "copy",
       "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
