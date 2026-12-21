@@ -12,19 +12,19 @@
     "skills:update": "BRAIN_ROOT=\"$PWD\" go run ./cmd/brain skills sync"
   },
   "devDependencies": {
-    "@astrojs/starlight": "0.43.2",
-    "astro": "7.5.0",
-    "oxfmt": "0.82.0"
+    "@astrojs/starlight": "0.43.3",
+    "astro": "7.5.2",
+    "oxfmt": "0.83.0"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.28.0",
+      "version": "12.30.1",
       "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": "26.15.0",
+      "version": "26.15.1",
       "onFail": "download"
     }
   }
